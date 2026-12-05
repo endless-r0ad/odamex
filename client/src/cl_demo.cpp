@@ -221,6 +221,7 @@ bool NetDemo::netdemo_header3_t::Read(std::fstream& io_stream)
 
 bool NetDemo::netdemo_stream_header4_t::Read(buf_t& io_buf)
 {
+	io_buf.Read(netdemo_type);
 	io_buf.Read(compression);
 	io_buf.Read(snapshot_spacing);
 	io_buf.Read(starting_gametic);
@@ -232,6 +233,7 @@ bool NetDemo::netdemo_stream_header4_t::Read(buf_t& io_buf)
 
 bool NetDemo::netdemo_stream_header4_t::Write(buf_t& io_buf) const
 {
+	io_buf.Write(netdemo_type);
 	io_buf.Write(compression);
 	io_buf.Write(snapshot_spacing);
 	io_buf.Write(starting_gametic);
@@ -377,7 +379,7 @@ void NetDemo::populateMessageIndexes()
 //   header is written which will be overwritten with the proper information
 //   in stopRecording().
 
-bool NetDemo::startRecording(const std::string &filename)
+bool NetDemo::startRecording(const std::string& filename, netdemo_t demo_t)
 {
 	this->filename = filename;
 
@@ -406,6 +408,7 @@ bool NetDemo::startRecording(const std::string &filename)
 
 	streamHeader = netdemo_stream_header4_t{};
 	streamHeader.starting_gametic = gametic;
+	streamHeader.netdemo_type = demo_t;
 
 	// Note: The header is not finalized at this point.  Write it anyway to
 	// reserve space in the output file for it and overwrite it later.

@@ -1445,7 +1445,7 @@ BEGIN_COMMAND(netrecord)
 	else
 		filename = CL_GenerateNetDemoFileName();
 
-	if (netdemo.startRecording(filename))
+	if (netdemo.startRecording(filename, NetDemo::CLIENT))
 		netdemo.writeMapChange();
 }
 END_COMMAND(netrecord)

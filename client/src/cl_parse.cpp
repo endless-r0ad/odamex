@@ -1127,7 +1127,7 @@ void CL_LoadMap(const odaproto::svc::LoadMap* msg)
 				return;
 			}
 
-			netdemo.startRecording(filename);
+			netdemo.startRecording(filename, NetDemo::CLIENT);
 		}
 	}
 

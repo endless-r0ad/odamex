@@ -19,8 +19,14 @@ public:
 	NetDemo(NetDemo&&) = default;
 	NetDemo& operator=(NetDemo&&) = default;
 
+	enum netdemo_t
+	{
+		CLIENT = 0x01,
+		MOVIE
+	};
+
 	bool startPlaying(const std::string& filename);
-	bool startRecording(const std::string& filename);
+	bool startRecording(const std::string& filename, netdemo_t demo_t);
 	bool stopPlaying();
 	bool stopRecording();
 	bool pause();
@@ -184,6 +190,7 @@ private:
 	// Now for the current netdemo version.
 	struct netdemo_stream_header4_t
 	{
+		byte        netdemo_type        { 0 };
 		byte        compression         { 0 };      // type of compression used
 		uint16_t    snapshot_spacing    { 0 };      // number of gametics between indices
 		uint32_t    starting_gametic    { 0 };      // the gametic the demo starts at

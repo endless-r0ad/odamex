@@ -1039,6 +1039,12 @@ void G_Ticker (void)
 	if(netdemo.isPlaying())
 	{
 		netdemo.readMessages(&net_message);
+
+		if (moviedemo.isRecording())
+		{
+			moviedemo.capture(&net_message);
+			moviedemo.writeMessages();
+		}
 	}
 
 	netgraph.start(I_GetTime());

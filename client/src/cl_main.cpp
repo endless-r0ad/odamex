@@ -145,6 +145,7 @@ std::string server_host = "";	// hostname of server
 
 // [SL] 2011-06-27 - Class to record and playback network recordings
 NetDemo netdemo;
+NetDemo moviedemo;
 // [SL] 2011-07-06 - not really connected (playing back a netdemo)
 bool forcenetdemosplit = false;		// need to split demo due to svc_reconnect
 
@@ -1417,9 +1418,17 @@ BEGIN_COMMAND(stopnetdemo)
 	{
 		netdemo.stopRecording();
 	}
-	else if (netdemo.isPlaying())
+	if (moviedemo.isRecording())
+	{
+		moviedemo.stopRecording();
+	}
+	if (netdemo.isPlaying())
 	{
 		netdemo.stopPlaying();
+	}
+	if (moviedemo.isPlaying())
+	{
+		moviedemo.stopPlaying();
 	}
 }
 END_COMMAND(stopnetdemo)
@@ -1721,6 +1730,54 @@ BEGIN_COMMAND(netseek)
 	}
 }
 END_COMMAND(netseek)
+
+BEGIN_COMMAND(movie)
+{
+	if (not netdemo.isInPlayback())
+	{
+		PrintFmt(PRINT_HIGH, "Movie can only be made during netdemo playback\n");
+		return;
+	}
+
+	std::string filename;
+	if (argc > 1 && strlen(argv[1]) > 0)
+		filename = CL_GenerateNetDemoFileName(argv[1]);
+	else
+		filename = CL_GenerateNetDemoFileName();
+
+	if (moviedemo.startRecording(filename, NetDemo::MOVIE))
+	{
+		moviedemo.addMovieCam();
+		moviedemo.writeMapChange();
+	}
+}
+END_COMMAND(movie)
+
+BEGIN_COMMAND(movie_setpos)
+{
+	if (not moviedemo.isRecording() and not moviedemo.isPaused())
+	{
+		PrintFmt(PRINT_HIGH, "movie_setpos can only be used while movie is recording\n");
+		return;
+	}
+
+	if (not netdemo.isPaused())
+	{
+		PrintFmt(PRINT_HIGH, "pause the netdemo playback to use movie_setpos\n");
+		return;
+	}
+
+	const freecam_t* fcam = freecam_t::getfreecam(firstcam_id);
+	save_pos_t pos{};
+
+	pos.x = fcam->mo->x;
+	pos.y = fcam->mo->y;
+	pos.z = fcam->mo->z;
+	pos.angle = fcam->mo->angle;
+	pos.pitch = fcam->mo->pitch;
+
+}
+END_COMMAND(movie_setpos)
 
 //
 // CL_MoveThing

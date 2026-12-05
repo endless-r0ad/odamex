@@ -40,6 +40,7 @@ extern int       connecttimeout;
 extern int   last_received;
 
 extern NetDemo           netdemo;
+extern NetDemo           moviedemo;
 extern OdaMessenger      messenger;
 extern PlayerStateRoller rollerState;
 

@@ -1795,3 +1795,9 @@ void NetDemo::readSnapshotData(std::vector<byte>& buf)
 	// Especially important for rollback replication.
 	::hasReceivedFullUpdate = true;
 }
+
+void NetDemo::addMovieCam()
+{
+	//captured.Write(CLC_NetDemoAddCamera(), isMovie());
+	//writeMessages();
+}

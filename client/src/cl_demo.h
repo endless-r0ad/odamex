@@ -53,6 +53,8 @@ public:
 	[[nodiscard]] int getNetdemotic() const { return netdemotic; }
 	[[nodiscard]] int getGametic() const    { return netdemotic + streamHeader.starting_gametic; }
 
+	[[nodiscard]] bool isMovie() const { return (streamHeader.netdemo_type == netdemo_t::MOVIE); }
+
 	void nextTic();
 	void prevTic();
 	void nextSnapshot();

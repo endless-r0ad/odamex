@@ -437,7 +437,7 @@ bool NetDemo::startRecording(const std::string& filename, netdemo_t demo_t)
 		writeConnectionSequence();
 		writeMessages();
 
-		captured.Write( odaproto::clc::NetDemoLoadSnap() );
+		captured.Write( odaproto::clc::NetDemoLoadSnap(), isMovie() );
 		writeMessages();
 
 		// Record any additional messages (usually a full update if auto-recording))
@@ -741,7 +741,7 @@ void NetDemo::writeMessages()
 		writeChunk(snapbuf.data(), snapbuf.size(), NetDemo::MSG_SNAPSHOT);
 	}
 
-	if (connected)
+	if (connected and not isMovie())
 	{
 		// Record the local player's data
 		player_t& player = consoleplayer();
@@ -1116,10 +1116,10 @@ void NetDemo::writeConnectionSequence()
 	}
 
 	// Server sends our player id and digest
-	captured.Write( SVC_ConsolePlayer(player, digest) );
+	captured.Write( SVC_ConsolePlayer(player, digest), isMovie() );
 
 	// our userinfo
-	captured.Write( SVC_UserInfo(player, player.GameTime) );
+	captured.Write( SVC_UserInfo(player, player.GameTime), isMovie() );
 
 	// Server sends its settings
 	cvar_t *var = GetFirstCvar();
@@ -1127,19 +1127,19 @@ void NetDemo::writeConnectionSequence()
 	{
 		if (var->flags() & CVAR_SERVERINFO)
 		{
-			captured.Write( SVC_ServerSettings(*var) );
+			captured.Write( SVC_ServerSettings(*var), isMovie() );
 		}
 		var = var->GetNext();
 	}
 
 	// Server tells everyone if we're a spectator
-	captured.Write( SVC_PlayerMembers(player, SVC_PM_SPECTATOR) );
+	captured.Write( SVC_PlayerMembers(player, SVC_PM_SPECTATOR), isMovie() );
 
 	// Server sends wads & map name
-	captured.Write( SVC_LoadMap(wadfiles, patchfiles, level.mapname.c_str(), level.time) );
+	captured.Write( SVC_LoadMap(wadfiles, patchfiles, level.mapname.c_str(), level.time), isMovie() );
 
 	// Server spawns the player
-	captured.Write( SVC_SpawnPlayer(player) );
+	captured.Write( SVC_SpawnPlayer(player), isMovie() );
 }
 
 

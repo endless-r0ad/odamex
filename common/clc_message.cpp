@@ -203,6 +203,13 @@ odaproto::clc::NetdemoCap CLC_NetdemoCap(const player_t&                   playe
 	return msg;
 }
 
+odaproto::clc::NetDemoMoviecam CLC_NetdemoMoviecam(const uint32_t freecam_id)
+{
+	odaproto::clc::NetDemoMoviecam msg;
+	msg.set_freecam_id(freecam_id);
+	return msg;
+}
+
 odaproto::clc::DisconnectMe CLC_DisconnectMe()
 {
 	return odaproto::clc::DisconnectMe{};

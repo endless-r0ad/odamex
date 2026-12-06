@@ -41,7 +41,7 @@ public:
 	void capturePacketHeader(const PacketHeaderType& header);
 	void writeMapChange();
 	void writeIntermission();
-	void addMovieCam();
+	void addMovieCam(const uint32_t freecam_id);
 
 	[[nodiscard]] bool isRecording() const  { return (state == NetDemo::st_recording); }
 	[[nodiscard]] bool isPlaying() const    { return (state == NetDemo::st_playing); }

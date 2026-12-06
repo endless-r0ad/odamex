@@ -962,6 +962,7 @@ static void InitNetMessageFormats()
 	MSG_INFO(clc_netdemocap);
 	MSG_INFO(clc_netdemostop);
 	MSG_INFO(clc_netdemoloadsnap);
+	MSG_INFO(clc_netdemomoviecam);
 	MSG_INFO(clc_disconnectme);
 	MSG_INFO(clc_say);
 	MSG_INFO(clc_userinfo);

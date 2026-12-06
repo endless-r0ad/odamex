@@ -48,6 +48,7 @@ public:
 	AActor::AActorPtr mo;
 
 	struct ticcmd_t cmd;
+	bool isMoviecam = false;
 
 	void build(mapthing2_t spawn, bool setSpawnPos, bool noclip);
 	void persistPosition();

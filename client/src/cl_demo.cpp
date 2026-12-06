@@ -1796,8 +1796,8 @@ void NetDemo::readSnapshotData(std::vector<byte>& buf)
 	::hasReceivedFullUpdate = true;
 }
 
-void NetDemo::addMovieCam()
+void NetDemo::addMovieCam(const uint32_t freecam_id)
 {
-	//captured.Write(CLC_NetDemoAddCamera(), isMovie());
-	//writeMessages();
+	captured.Write(CLC_NetdemoMoviecam(freecam_id), isMovie());
+	writeMessages();
 }

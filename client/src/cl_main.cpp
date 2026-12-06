@@ -64,7 +64,7 @@
 #include "i_input.h"
 #include "i_time.h"
 #include "msg_pack.h"
-
+#include "p_setup.h"
 #include "g_gametype.h"
 #include "cl_parse.h"
 #include "cl_replay.h"
@@ -1747,8 +1747,17 @@ BEGIN_COMMAND(movie)
 
 	if (moviedemo.startRecording(filename, NetDemo::MOVIE))
 	{
-		moviedemo.addMovieCam();
 		moviedemo.writeMapChange();
+		freecam_t* freecam = freecam_t::getfreecam(2);
+		const std::optional<mapthing2_t> start = P_GetFirstAvailableSpawn();
+
+		if (not freecam and start.has_value())
+		{
+			auto* f = new freecam_t(2, start.value(), cl_noclip_spectator != 0.0f);
+			f->isMoviecam = true;
+			freecams.push_back(*f);
+			moviedemo.addMovieCam(2);
+		}
 	}
 }
 END_COMMAND(movie)

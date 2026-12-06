@@ -69,6 +69,7 @@
 #include "g_keepweapons.h"
 #include "g_multikill.h"
 #include "freecam.h"
+#include "p_setup.h"
 
 #include "PlayerItemDataType.h"
 
@@ -98,6 +99,7 @@ EXTERN_CVAR(co_novileghosts)
 EXTERN_CVAR(sv_sharekeys)
 EXTERN_CVAR(cl_showsprees)
 EXTERN_CVAR(sv_showsprees)
+EXTERN_CVAR(cl_noclip_spectator)
 
 extern std::string digest;
 extern bool forcenetdemosplit;
@@ -3705,7 +3707,19 @@ void CL_NetDemoLoadSnap( [[ maybe_unused ]] const odaproto::clc::NetDemoLoadSnap
 	AddCommandString("netprevmap");
 }
 
-//-----------------------------------------------------------------------------
+void CL_NetDemoMoviecam(const odaproto::clc::NetDemoMoviecam* msg)
+{
+	freecam_t* freecam = freecam_t::getfreecam(msg->freecam_id());
+	const std::optional<mapthing2_t> start = P_GetFirstAvailableSpawn();
+
+	if (not freecam and start.has_value())
+	{
+		auto* f = new freecam_t(msg->freecam_id(), start.value(), cl_noclip_spectator != 0.0f);
+		f->isMoviecam = true;
+		freecams.push_back(*f);
+	}
+}
+    //-----------------------------------------------------------------------------
 // Everything below this line is not a message parsing funciton.
 //-----------------------------------------------------------------------------
 
@@ -3924,6 +3938,7 @@ parseError_e CL_ProcessCommand(const ParseResultType& parsedCommand)
 		SV_MSG(clc_netdemocap, CL_NetdemoCap, odaproto::clc::NetdemoCap);
 		SV_MSG(clc_netdemostop, CL_NetDemoStop, odaproto::clc::NetDemoStop);
 		SV_MSG(clc_netdemoloadsnap, CL_NetDemoLoadSnap, odaproto::clc::NetDemoLoadSnap);
+		SV_MSG(clc_netdemomoviecam, CL_NetDemoMoviecam, odaproto::clc::NetDemoMoviecam);
 		/* clang-format on */
 	default:
 		return PERR_UNKNOWN_HEADER;

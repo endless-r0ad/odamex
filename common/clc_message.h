@@ -32,6 +32,7 @@ void CLC_UnpackPlayerInputMessageToPlayer(const odaproto::clc::PlayerInput& msg,
 odaproto::clc::NetdemoCap CLC_NetdemoCap(const player_t&                    player,
                                          const odaproto::clc::PlayerInput&  inputMessage,
                                          const OdaMessenger&                playerMessenger);
+odaproto::clc::NetDemoMoviecam CLC_NetdemoMoviecam(const uint32_t freecam_id);
 
 odaproto::clc::DisconnectMe   CLC_DisconnectMe   ();
 odaproto::clc::Say            CLC_Say            (const std::string_view& text, uint32_t visibility);

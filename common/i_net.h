@@ -219,6 +219,7 @@ enum msg_t
 	clc_netdemocap,         // netdemos - NullPoint
 	clc_netdemostop,        // netdemos - NullPoint
 	clc_netdemoloadsnap,    // netdemos - NullPoint
+	clc_netdemomoviecam,    // netdemos - NullPoint
 	svc_playerinfo, // weapons, ammo, maxammo, raisedweapon for local player
 	svc_disconnect,
 	svc_moveplayer,

@@ -176,6 +176,7 @@ static void InitMap()
 	MapProto(clc_netdemocap,        odaproto::clc::NetdemoCap::descriptor());
 	MapProto(clc_netdemostop,       odaproto::clc::NetDemoStop::descriptor());
 	MapProto(clc_netdemoloadsnap,   odaproto::clc::NetDemoLoadSnap::descriptor());
+	MapProto(clc_netdemomoviecam,   odaproto::clc::NetDemoMoviecam::descriptor());
 
 	MapProto(clc_cheat,                 odaproto::clc::Cheat::descriptor());
 	MapProto(clc_cheat_give,            odaproto::clc::CheatGive::descriptor());

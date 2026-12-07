@@ -203,10 +203,23 @@ odaproto::clc::NetdemoCap CLC_NetdemoCap(const player_t&                   playe
 	return msg;
 }
 
-odaproto::clc::NetDemoMoviecam CLC_NetdemoMoviecam(const uint32_t freecam_id)
+odaproto::clc::NetDemoMovie CLC_NetdemoMovie(const uint32_t freecam_id)
 {
-	odaproto::clc::NetDemoMoviecam msg;
+	odaproto::clc::NetDemoMovie msg;
 	msg.set_freecam_id(freecam_id);
+	return msg;
+}
+
+odaproto::clc::NetDemoMoveCam CLC_NetdemoMoveCam(const save_pos_t pos)
+{
+	odaproto::clc::NetDemoMoveCam msg;
+
+	msg.set_x(pos.x);
+	msg.set_y(pos.y);
+	msg.set_z(pos.z);
+	msg.set_angle(pos.angle);
+	msg.set_pitch(pos.pitch);
+
 	return msg;
 }
 

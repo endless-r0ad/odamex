@@ -57,10 +57,20 @@ message NetDemoLoadSnap
 {
 }
 
-// clc_netdemomoviecam
-message NetDemoMoviecam
+// clc_netdemomovie
+message NetDemoMovie
 {
 	uint32 freecam_id = 1;
+}
+
+// clc_netdemomovecam
+message NetDemoMoveCam
+{
+	int32 x     = 1;
+	int32 y     = 2;
+	int32 z     = 3;
+	int32 angle = 4;
+	int32 pitch = 5;
 }
 
 // clc_disconnectme

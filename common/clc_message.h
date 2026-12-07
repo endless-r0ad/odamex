@@ -24,6 +24,7 @@
 
 class player_t;
 struct UserInfo;
+struct save_pos_t;
 class OdaMessenger;
 
 void CLC_PackPlayerInputMessageFromPlayer(      odaproto::clc::PlayerInput& msg, player_t& player, int clientTic, int clientWorldIndex);
@@ -32,7 +33,8 @@ void CLC_UnpackPlayerInputMessageToPlayer(const odaproto::clc::PlayerInput& msg,
 odaproto::clc::NetdemoCap CLC_NetdemoCap(const player_t&                    player,
                                          const odaproto::clc::PlayerInput&  inputMessage,
                                          const OdaMessenger&                playerMessenger);
-odaproto::clc::NetDemoMoviecam CLC_NetdemoMoviecam(const uint32_t freecam_id);
+odaproto::clc::NetDemoMovie CLC_NetdemoMovie(const uint32_t freecam_id);
+odaproto::clc::NetDemoMoveCam CLC_NetdemoMoveCam(const save_pos_t pos);
 
 odaproto::clc::DisconnectMe   CLC_DisconnectMe   ();
 odaproto::clc::Say            CLC_Say            (const std::string_view& text, uint32_t visibility);

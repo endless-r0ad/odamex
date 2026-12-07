@@ -3720,6 +3720,17 @@ void CL_NetDemoMovie(const odaproto::clc::NetDemoMovie* msg)
 		freecams.push_back(*f);
 	}
 }
+
+void CL_NetDemoMoveCam(const odaproto::clc::NetDemoMoveCam* msg)
+{
+	freecam_t* freecam = freecam_t::getmoviecam();
+
+	if (freecam)
+	{
+		freecam->moveToPosition(msg->x(), msg->y(), msg->z(), msg->angle(), msg->pitch());
+	}
+}
+
     //-----------------------------------------------------------------------------
 // Everything below this line is not a message parsing funciton.
 //-----------------------------------------------------------------------------
@@ -3940,6 +3951,7 @@ parseError_e CL_ProcessCommand(const ParseResultType& parsedCommand)
 		SV_MSG(clc_netdemostop, CL_NetDemoStop, odaproto::clc::NetDemoStop);
 		SV_MSG(clc_netdemoloadsnap, CL_NetDemoLoadSnap, odaproto::clc::NetDemoLoadSnap);
 		SV_MSG(clc_netdemomovie, CL_NetDemoMovie, odaproto::clc::NetDemoMovie);
+		SV_MSG(clc_netdemomovecam, CL_NetDemoMoveCam, odaproto::clc::NetDemoMoveCam);
 		/* clang-format on */
 	default:
 		return PERR_UNKNOWN_HEADER;

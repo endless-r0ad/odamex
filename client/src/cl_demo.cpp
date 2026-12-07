@@ -580,6 +580,21 @@ bool NetDemo::resume()
 	return false;
 }
 
+
+bool NetDemo::pauseRecording(bool writeDeltas)
+{
+	if (isMovie())
+	{
+		timingdemo = false;
+		oldstate = state;
+		state = writeDeltas ? NetDemo::st_write_after_pause : NetDemo::st_paused;
+		return true;
+	}
+
+	return false;
+}
+
+
 //
 // stopRecording()
 //
@@ -715,9 +730,19 @@ bool NetDemo::ticker()
 		netdemotic++;
 		if (netdemotic == pause_netdemotic)
 		{
-			pause_netdemotic = 0;
-			pause();
-			::paused = true;
+			if (moviedemo.writeAfterPause())
+			{
+				const freecam_t* fcam = freecam_t::getfreecam(firstcam_id);
+				const save_pos_t delta = fcam->getDelta();
+				pause_netdemotic = delta.tic;
+				moviedemo.state = st_recording_delta;
+			}
+			else
+			{
+				pause_netdemotic = 0;
+				pause();
+				::paused = true;
+			}
 		}
 	}
 	return true;
@@ -1798,6 +1823,11 @@ void NetDemo::readSnapshotData(std::vector<byte>& buf)
 
 void NetDemo::addMovieCam(const uint32_t freecam_id)
 {
-	captured.Write(CLC_NetdemoMoviecam(freecam_id), isMovie());
+	captured.Write(CLC_NetdemoMovie(freecam_id), isMovie());
 	writeMessages();
+}
+
+void NetDemo::moveMovieCam(const save_pos_t pos)
+{
+	captured.Write(CLC_NetdemoMoveCam(pos), isMovie());
 }

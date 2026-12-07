@@ -7,6 +7,7 @@
 #include "MessageQueue.h"
 
 struct PacketHeaderType;
+struct save_pos_t;
 
 class NetDemo
 {
@@ -30,6 +31,7 @@ public:
 	bool stopPlaying();
 	bool stopRecording();
 	bool pause();
+	bool pauseRecording(bool writeDeltas);
 	bool resume();
 	bool seekNetdemotic(int requestedNetdemotic);
 	bool seekGametic(int requestedGametic);
@@ -42,8 +44,9 @@ public:
 	void writeMapChange();
 	void writeIntermission();
 	void addMovieCam(const uint32_t freecam_id);
+	void moveMovieCam(const save_pos_t pos);
 
-	[[nodiscard]] bool isRecording() const  { return (state == NetDemo::st_recording); }
+	[[nodiscard]] bool isRecording() const  { return (state == NetDemo::st_recording or state == NetDemo::st_recording_delta); }
 	[[nodiscard]] bool isPlaying() const    { return (state == NetDemo::st_playing); }
 	[[nodiscard]] bool isPaused() const     { return (state == NetDemo::st_paused); }
 	[[nodiscard]] bool isInPlayback() const { return isPlaying() or isPaused(); }
@@ -54,6 +57,9 @@ public:
 	[[nodiscard]] int getGametic() const    { return netdemotic + streamHeader.starting_gametic; }
 
 	[[nodiscard]] bool isMovie() const { return (streamHeader.netdemo_type == netdemo_t::MOVIE); }
+	[[nodiscard]] bool isWritingDeltas() const { return state == NetDemo::st_recording_delta; }
+	[[nodiscard]] bool writeAfterPause() const { return state == NetDemo::st_write_after_pause; }
+
 
 	void nextTic();
 	void prevTic();
@@ -75,7 +81,12 @@ private:
 		st_stopped,
 		st_recording,
 		st_playing,
-		st_paused
+		st_paused,
+
+		// following only used during MOVIE creation
+		st_recording_paused,
+		st_write_after_pause,
+		st_recording_delta
 	};
 
 	enum netdemo_message_t

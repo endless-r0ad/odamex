@@ -1768,12 +1768,14 @@ BEGIN_COMMAND(movie_setpos)
 	}
 
 	freecam_t* fcam = freecam_t::getfreecam(firstcam_id);
-	const save_pos_t pos = fcam->getPosition();
+	save_pos_t pos = fcam->getPosition();
+	pos.tic = netdemo.getNetdemotic();
 
 	if (fcam->save_positions.empty())
 	{
-		//moviedemo.moveMovieCam(*moviecam);
-		//moviedemo.writeMessages();
+		fcam->save_positions.emplace_back(pos);
+		moviedemo.moveMovieCam(pos);
+		moviedemo.pauseRecording(false);
 	}
 	else
 	{
@@ -1786,11 +1788,11 @@ BEGIN_COMMAND(movie_setpos)
 		}
 
 		fcam->setDelta(pos, last_pos);
-		// seek back to start writing deltas
+		fcam->save_positions.emplace_back(pos);
+
+		moviedemo.pauseRecording(true);
+		netdemo.seekNetdemotic(last_pos.tic);
 	}
-
-	fcam->save_positions.emplace_back(pos);
-
 }
 END_COMMAND(movie_setpos)
 

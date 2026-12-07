@@ -1044,6 +1044,30 @@ void G_Ticker (void)
 		if (moviedemo.isRecording())
 		{
 			moviedemo.capture(&net_message);
+
+			if (moviedemo.isWritingDeltas())
+			{
+				const freecam_t* fcam = freecam_t::getfreecam(firstcam_id);
+				const save_pos_t delta = fcam->getDelta();
+				const auto it = std::prev(fcam->save_positions.end(), 2);
+
+				const int iteration = netdemo.getNetdemotic() - it->tic;
+				save_pos_t next_pos;
+
+				next_pos.x = it->x + (delta.x * iteration);
+				next_pos.y = it->y + (delta.y * iteration);
+				next_pos.z = it->z + (delta.z * iteration);
+				next_pos.angle = it->angle + (delta.angle * iteration);
+				next_pos.pitch = it->pitch + (delta.pitch * iteration);
+
+				moviedemo.moveMovieCam(next_pos);
+
+				if (delta.tic == netdemo.getNetdemotic())
+				{
+					moviedemo.pauseRecording(false);
+				}
+			}
+
 			moviedemo.writeMessages();
 		}
 	}

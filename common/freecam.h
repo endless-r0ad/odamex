@@ -58,6 +58,8 @@ public:
 	void moveToPosition(fixed_t x, fixed_t y, fixed_t z, angle_t angle, fixed_t pitch = 0);
 	void reset();
 	void setDelta(save_pos_t current, save_pos_t previous);
+	save_pos_t getDelta() const;
+
 	[[nodiscard]] bool needsPosition() const;
 	[[nodiscard]] bool wipedOnLevelChange() const;
 

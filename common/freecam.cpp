@@ -31,7 +31,6 @@ freecam_t::freecam_t(byte id, mapthing2_t spawn, bool noclip) : id(id)
 void freecam_t::build(mapthing2_t spawn, bool setSpawnPos, bool noclip)
 {
 	this->cmd.clear();
-	this->save_positions.clear();
 
 	if (setSpawnPos)
 	{
@@ -102,7 +101,8 @@ void freecam_t::moveToPosition(fixed_t x, fixed_t y, fixed_t z, angle_t angle, f
 
 void freecam_t::reset()
 {
-	persist.clear();
+	this->persist.clear();
+	this->save_positions.clear();
 }
 
 // set a delta between 2 positions - used by movie_setpos
@@ -116,6 +116,11 @@ void freecam_t::setDelta(save_pos_t current, save_pos_t previous)
 	delta.z = (current.z - previous.z) / num_tics;
 	delta.angle = (current.angle - previous.angle) / num_tics;
 	delta.pitch = (current.pitch - previous.pitch) / num_tics;
+}
+
+save_pos_t freecam_t::getDelta() const
+{
+	return this->delta;
 }
 
 bool freecam_t::needsPosition() const

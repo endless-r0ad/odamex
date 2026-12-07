@@ -3708,7 +3708,7 @@ void CL_NetDemoLoadSnap( [[ maybe_unused ]] const odaproto::clc::NetDemoLoadSnap
 	AddCommandString("netprevmap");
 }
 
-void CL_NetDemoMoviecam(const odaproto::clc::NetDemoMoviecam* msg)
+void CL_NetDemoMovie(const odaproto::clc::NetDemoMovie* msg)
 {
 	freecam_t* freecam = freecam_t::getfreecam(msg->freecam_id());
 	const std::optional<mapthing2_t> start = P_GetFirstAvailableSpawn();
@@ -3939,7 +3939,7 @@ parseError_e CL_ProcessCommand(const ParseResultType& parsedCommand)
 		SV_MSG(clc_netdemocap, CL_NetdemoCap, odaproto::clc::NetdemoCap);
 		SV_MSG(clc_netdemostop, CL_NetDemoStop, odaproto::clc::NetDemoStop);
 		SV_MSG(clc_netdemoloadsnap, CL_NetDemoLoadSnap, odaproto::clc::NetDemoLoadSnap);
-		SV_MSG(clc_netdemomoviecam, CL_NetDemoMoviecam, odaproto::clc::NetDemoMoviecam);
+		SV_MSG(clc_netdemomovie, CL_NetDemoMovie, odaproto::clc::NetDemoMovie);
 		/* clang-format on */
 	default:
 		return PERR_UNKNOWN_HEADER;

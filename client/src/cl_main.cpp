@@ -899,9 +899,16 @@ void CL_StepTics(unsigned int count)
 
 		G_Ticker ();
 
-		if (netdemo.ticker())
+		const bool movieDeltaWrite = CL_StartWritingMovieDelta();
+
+		if (netdemo.ticker(moviedemo.getMoviePauseTic()))
 		{
 			gametic = netdemo.getGametic();
+
+			if (movieDeltaWrite)
+			{
+				moviedemo.writeDeltas();
+			}
 		}
 		else
 		{
@@ -1771,7 +1778,7 @@ BEGIN_COMMAND(movie_setpos)
 	{
 		fcam->save_positions.emplace_back(pos);
 		moviedemo.moveMovieCam(pos);
-		moviedemo.pauseRecording(false);
+		moviedemo.pauseRecording();
 	}
 	else
 	{
@@ -1786,7 +1793,7 @@ BEGIN_COMMAND(movie_setpos)
 		fcam->setDelta(pos, last_pos);
 		fcam->save_positions.emplace_back(pos);
 
-		moviedemo.pauseRecording(true);
+		moviedemo.pauseRecording(true, pos.tic);
 		netdemo.seekNetdemotic(last_pos.tic);
 	}
 }
@@ -2700,6 +2707,14 @@ bool CL_FreecamAllowSpy()
 		   (consoleplayer().playerstate == PST_DEAD and
 			consoleplayer().lives < 1 and
 			::levelstate.getState() == LevelState::INGAME));
+}
+
+bool CL_StartWritingMovieDelta()
+{
+	return (moviedemo.writeAfterPause()
+		and netdemo.isPlaying()
+		and netdemo.getNetdemotic() + 1 == netdemo.getPauseNetdemotic()
+		and moviedemo.getMoviePauseTic() > netdemo.getPauseNetdemotic());
 }
 
 void PickupMessage (const AActor *toucher, const char *message)

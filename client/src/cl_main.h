@@ -99,6 +99,7 @@ void CL_SendSummonFriendCheat(const char* summon);
 
 bool CL_FreecamAllowedOnLevel();
 bool CL_FreecamAllowSpy();
+bool CL_StartWritingMovieDelta();
 AActor::AActorPtr& CL_GetDisplayCamera();
 AActor::AActorPtr& CL_GetDisplayMobj();
 commandingMobj_e CL_ActiveCommandingMobj();

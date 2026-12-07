@@ -119,7 +119,7 @@ void NetDemo::cleanUp()
 	snapshot_index.clear();
 	map_index.clear();
 	state = oldstate = NetDemo::st_stopped;
-	netdemotic = pause_netdemotic = last_map_tic = 0;
+	netdemotic = pause_netdemotic = last_map_tic = movie_pause_tic = 0;
 	timingdemo = false;
 }
 
@@ -581,13 +581,14 @@ bool NetDemo::resume()
 }
 
 
-bool NetDemo::pauseRecording(bool writeDeltas)
+bool NetDemo::pauseRecording(bool writeDeltas, int moviePauseTic)
 {
 	if (isMovie())
 	{
 		timingdemo = false;
 		oldstate = state;
 		state = writeDeltas ? NetDemo::st_write_after_pause : NetDemo::st_paused;
+		movie_pause_tic = moviePauseTic;
 		return true;
 	}
 
@@ -720,7 +721,7 @@ bool NetDemo::atSnapshotInterval()
 }
 
 
-bool NetDemo::ticker()
+bool NetDemo::ticker(int moviePauseTic)
 {
 	if (not isInPlayback())
 		return false;
@@ -730,12 +731,9 @@ bool NetDemo::ticker()
 		netdemotic++;
 		if (netdemotic == pause_netdemotic)
 		{
-			if (moviedemo.writeAfterPause())
+			if (moviePauseTic > pause_netdemotic)
 			{
-				const freecam_t* fcam = freecam_t::getfreecam(firstcam_id);
-				const save_pos_t delta = fcam->getDelta();
-				pause_netdemotic = delta.tic;
-				moviedemo.state = st_recording_delta;
+				pause_netdemotic = moviePauseTic;
 			}
 			else
 			{
@@ -1830,4 +1828,13 @@ void NetDemo::addMovieCam(const uint32_t freecam_id)
 void NetDemo::moveMovieCam(const save_pos_t pos)
 {
 	captured.Write(CLC_NetdemoMoveCam(pos), isMovie());
+}
+
+void NetDemo::writeDeltas()
+{
+	if (isMovie() and writeAfterPause())
+	{
+		oldstate = state;
+		state = st_recording_delta;
+	}
 }

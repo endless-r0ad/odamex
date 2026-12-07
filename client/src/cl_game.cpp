@@ -1064,7 +1064,7 @@ void G_Ticker (void)
 
 				if (delta.tic == netdemo.getNetdemotic())
 				{
-					moviedemo.pauseRecording(false);
+					moviedemo.pauseRecording();
 				}
 			}
 

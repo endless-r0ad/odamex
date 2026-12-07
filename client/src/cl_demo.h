@@ -31,7 +31,7 @@ public:
 	bool stopPlaying();
 	bool stopRecording();
 	bool pause();
-	bool pauseRecording(bool writeDeltas);
+	bool pauseRecording(bool writeDeltas = false, int moviePauseTic = 0);
 	bool resume();
 	bool seekNetdemotic(int requestedNetdemotic);
 	bool seekGametic(int requestedGametic);
@@ -45,6 +45,7 @@ public:
 	void writeIntermission();
 	void addMovieCam(const uint32_t freecam_id);
 	void moveMovieCam(const save_pos_t pos);
+	void writeDeltas();
 
 	[[nodiscard]] bool isRecording() const  { return (state == NetDemo::st_recording or state == NetDemo::st_recording_delta); }
 	[[nodiscard]] bool isPlaying() const    { return (state == NetDemo::st_playing); }
@@ -55,7 +56,9 @@ public:
 	[[nodiscard]] int getSpacing() const { return streamHeader.snapshot_spacing; }
 
 	[[nodiscard]] int getNetdemotic() const { return netdemotic; }
+	[[nodiscard]] int getPauseNetdemotic() const { return pause_netdemotic; }
 	[[nodiscard]] int getGametic() const    { return netdemotic + streamHeader.starting_gametic; }
+	[[nodiscard]] int getMoviePauseTic() const { return movie_pause_tic; }
 
 	[[nodiscard]] bool isMovie() const { return (streamHeader.netdemo_type == netdemo_t::MOVIE); }
 	[[nodiscard]] bool isWritingDeltas() const { return state == NetDemo::st_recording_delta; }
@@ -69,7 +72,7 @@ public:
 	void nextMap();
 	void prevMap();
 
-	bool ticker();
+	bool ticker(int moviePauseTic);
 	[[nodiscard]] int calculateTimeElapsed() const;
 	[[nodiscard]] int calculateTotalTime() const;
 	[[nodiscard]] const std::vector<int> getMapChangeTimes() const;
@@ -239,5 +242,6 @@ private:
 	std::vector<byte>   snapbuf         { };
 	int                 netdemotic      { 0 };
 	int                 pause_netdemotic{ 0 };
+	int                 movie_pause_tic { 0 };
 	int                 last_map_tic    { 0 };
 };

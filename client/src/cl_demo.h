@@ -50,6 +50,7 @@ public:
 	[[nodiscard]] bool isPlaying() const    { return (state == NetDemo::st_playing); }
 	[[nodiscard]] bool isPaused() const     { return (state == NetDemo::st_paused); }
 	[[nodiscard]] bool isInPlayback() const { return isPlaying() or isPaused(); }
+	[[nodiscard]] bool isStopped() const { return (state == NetDemo::st_stopped); }
 
 	[[nodiscard]] int getSpacing() const { return streamHeader.snapshot_spacing; }
 
@@ -82,11 +83,8 @@ private:
 		st_recording,
 		st_playing,
 		st_paused,
-
-		// following only used during MOVIE creation
-		st_recording_paused,
-		st_write_after_pause,
-		st_recording_delta
+		st_write_after_pause,  // MOVIE creation only
+		st_recording_delta     // MOVIE creation only
 	};
 
 	enum netdemo_message_t

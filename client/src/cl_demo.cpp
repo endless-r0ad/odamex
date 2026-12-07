@@ -603,7 +603,7 @@ bool NetDemo::pauseRecording(bool writeDeltas)
 
 bool NetDemo::stopRecording()
 {
-	if (!isRecording())
+	if (not isRecording() and not isMovie())
 	{
 		return false;
 	}

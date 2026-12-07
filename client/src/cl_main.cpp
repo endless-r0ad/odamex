@@ -1418,17 +1418,13 @@ BEGIN_COMMAND(stopnetdemo)
 	{
 		netdemo.stopRecording();
 	}
-	if (moviedemo.isRecording())
+	if (not moviedemo.isStopped())
 	{
 		moviedemo.stopRecording();
 	}
-	if (netdemo.isPlaying())
+	if (netdemo.isInPlayback())
 	{
 		netdemo.stopPlaying();
-	}
-	if (moviedemo.isPlaying())
-	{
-		moviedemo.stopPlaying();
 	}
 }
 END_COMMAND(stopnetdemo)

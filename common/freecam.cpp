@@ -25,12 +25,14 @@
 
 freecam_t::freecam_t(byte id, mapthing2_t spawn, bool noclip) : id(id)
 {
-	cmd.clear();
 	this->build(spawn, true, noclip);
 };
 
 void freecam_t::build(mapthing2_t spawn, bool setSpawnPos, bool noclip)
 {
+	this->cmd.clear();
+	this->save_positions.clear();
+
 	if (setSpawnPos)
 	{
 		persist.x = INT2FIXED(spawn.x);
@@ -64,24 +66,36 @@ void freecam_t::build(mapthing2_t spawn, bool setSpawnPos, bool noclip)
 		this->mo->flags |= MF_NOCLIP;
 }
 
+save_pos_t freecam_t::getPosition()
+{
+	save_pos_t pos;
+
+	if (this->mo)
+	{
+		pos.x = this->mo->x;
+		pos.y = this->mo->y;
+		pos.z = this->mo->z;
+		pos.angle = this->mo->angle;
+		pos.pitch = this->mo->pitch;
+	}
+
+	return pos;
+}
+
 void freecam_t::persistPosition()
 {
 	if (this->mo)
 	{
-		persist.x = this->mo->x;
-		persist.y = this->mo->y;
-		persist.z = this->mo->z;
-		persist.angle = this->mo->angle;
-		persist.pitch = this->mo->pitch;
+		this->persist = this->getPosition();
 	}
 }
 
-void freecam_t::moveToPosition(fixed_t x, fixed_t y, fixed_t z, angle_t angle)
+void freecam_t::moveToPosition(fixed_t x, fixed_t y, fixed_t z, angle_t angle, fixed_t pitch)
 {
 	if (this->mo)
 	{
 		this->mo->angle = angle;
-		this->mo->pitch = 0;
+		this->mo->pitch = pitch;
 		this->mo->SetOrigin(x, y, z);
 	}
 }
@@ -89,6 +103,19 @@ void freecam_t::moveToPosition(fixed_t x, fixed_t y, fixed_t z, angle_t angle)
 void freecam_t::reset()
 {
 	persist.clear();
+}
+
+// set a delta between 2 positions - used by movie_setpos
+void freecam_t::setDelta(save_pos_t current, save_pos_t previous)
+{
+	const int num_tics = current.tic - previous.tic;
+
+	delta.tic = current.tic;
+	delta.x = (current.x - previous.x) / num_tics;
+	delta.y = (current.y - previous.y) / num_tics;
+	delta.z = (current.z - previous.z) / num_tics;
+	delta.angle = (current.angle - previous.angle) / num_tics;
+	delta.pitch = (current.pitch - previous.pitch) / num_tics;
 }
 
 bool freecam_t::needsPosition() const
@@ -106,6 +133,17 @@ freecam_t* freecam_t::getfreecam(byte id)
 	for (auto& fcam : freecams)
 	{
 		if (fcam.id == id)
+			return &fcam;
+	}
+
+	return nullptr;
+}
+
+freecam_t* freecam_t::getmoviecam()
+{
+	for (auto& fcam : freecams)
+	{
+		if (fcam.isMoviecam)
 			return &fcam;
 	}
 

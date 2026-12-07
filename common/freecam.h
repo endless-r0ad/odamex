@@ -29,13 +29,14 @@ inline constexpr byte firstcam_id = 1;
 
 struct save_pos_t
 {
+	int tic{0};
 	fixed_t x{0};
 	fixed_t y{0};
 	fixed_t z{0};
 	fixed_t angle{0};
 	fixed_t pitch{0};
 
-	void clear() { x = y = z = angle = pitch = 0; }
+	void clear() { tic = x = y = z = angle = pitch = 0; }
 };
 
 class freecam_t
@@ -48,20 +49,26 @@ public:
 	AActor::AActorPtr mo;
 
 	struct ticcmd_t cmd;
+	std::list<save_pos_t> save_positions;
 	bool isMoviecam = false;
 
 	void build(mapthing2_t spawn, bool setSpawnPos, bool noclip);
+	save_pos_t getPosition();
 	void persistPosition();
-	void moveToPosition(fixed_t x, fixed_t y, fixed_t z, angle_t angle);
+	void moveToPosition(fixed_t x, fixed_t y, fixed_t z, angle_t angle, fixed_t pitch = 0);
 	void reset();
+	void setDelta(save_pos_t current, save_pos_t previous);
 	[[nodiscard]] bool needsPosition() const;
 	[[nodiscard]] bool wipedOnLevelChange() const;
+
 	static freecam_t* getfreecam(byte id);
+	static freecam_t* getmoviecam();
 
 	inline static std::string prevmap;
 
 private:
-	struct save_pos_t persist;
+	save_pos_t persist;
+	save_pos_t delta;
 };
 
 inline std::list<freecam_t> freecams;

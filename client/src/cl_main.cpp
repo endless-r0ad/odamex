@@ -1748,16 +1748,7 @@ BEGIN_COMMAND(movie)
 	if (moviedemo.startRecording(filename, NetDemo::MOVIE))
 	{
 		moviedemo.writeMapChange();
-		freecam_t* freecam = freecam_t::getfreecam(2);
-		const std::optional<mapthing2_t> start = P_GetFirstAvailableSpawn();
-
-		if (not freecam and start.has_value())
-		{
-			auto* f = new freecam_t(2, start.value(), cl_noclip_spectator != 0.0f);
-			f->isMoviecam = true;
-			freecams.push_back(*f);
-			moviedemo.addMovieCam(2);
-		}
+		moviedemo.addMovieCam(2);
 	}
 }
 END_COMMAND(movie)
@@ -1776,14 +1767,29 @@ BEGIN_COMMAND(movie_setpos)
 		return;
 	}
 
-	const freecam_t* fcam = freecam_t::getfreecam(firstcam_id);
-	save_pos_t pos{};
+	freecam_t* fcam = freecam_t::getfreecam(firstcam_id);
+	const save_pos_t pos = fcam->getPosition();
 
-	pos.x = fcam->mo->x;
-	pos.y = fcam->mo->y;
-	pos.z = fcam->mo->z;
-	pos.angle = fcam->mo->angle;
-	pos.pitch = fcam->mo->pitch;
+	if (fcam->save_positions.empty())
+	{
+		//moviedemo.moveMovieCam(*moviecam);
+		//moviedemo.writeMessages();
+	}
+	else
+	{
+		const save_pos_t last_pos = fcam->save_positions.back();
+
+		if (netdemo.getNetdemotic() - last_pos.tic == 0)
+		{
+			PrintFmt(PRINT_HIGH, "Already set a position this tic ");
+			return;
+		}
+
+		fcam->setDelta(pos, last_pos);
+		// seek back to start writing deltas
+	}
+
+	fcam->save_positions.emplace_back(pos);
 
 }
 END_COMMAND(movie_setpos)

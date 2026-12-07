@@ -3717,6 +3717,7 @@ void CL_NetDemoMovie(const odaproto::clc::NetDemoMovie* msg)
 	{
 		auto* f = new freecam_t(msg->freecam_id(), start.value(), cl_noclip_spectator != 0.0f);
 		f->isMoviecam = true;
+		f->netname = "Moviecam";
 		freecams.push_back(*f);
 	}
 }
@@ -3731,7 +3732,7 @@ void CL_NetDemoMoveCam(const odaproto::clc::NetDemoMoveCam* msg)
 	}
 }
 
-    //-----------------------------------------------------------------------------
+//-----------------------------------------------------------------------------
 // Everything below this line is not a message parsing funciton.
 //-----------------------------------------------------------------------------
 

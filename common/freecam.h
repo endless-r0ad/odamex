@@ -45,7 +45,7 @@ public:
 	freecam_t(byte id, mapthing2_t spawn, bool noclip);
 
 	byte id;
-
+	std::string netname = "Freecam";
 	AActor::AActorPtr mo;
 
 	struct ticcmd_t cmd;

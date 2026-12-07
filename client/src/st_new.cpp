@@ -2092,6 +2092,7 @@ void DoomHUD()
 
 void FreecamHUD()
 {
+	const freecam_t* cam = freecam_t::getfreecam(cmdstate.GetFreecamId());
 	int iy = 4;
 
 	// Draw warmup state or timer
@@ -2110,7 +2111,7 @@ void FreecamHUD()
 	}
 
 	hud::DrawText(0, iy, hud_scale, hud::X_CENTER, hud::Y_BOTTOM, hud::X_CENTER,
-	              hud::Y_BOTTOM, "Freecam", CR_WHITE);
+	              hud::Y_BOTTOM, cam->netname.c_str(), CR_WHITE);
 	iy += V_LineHeight() + 1;
 
 	// Draw targeted player names.

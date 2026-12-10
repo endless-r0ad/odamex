@@ -58,6 +58,8 @@ void freecam_t::build(mapthing2_t spawn, bool setSpawnPos, bool noclip)
 
 	mobj->z = persist.z;
 	mobj->prevz = persist.z;
+	mobj->viewz = persist.z + mobj->height;
+	mobj->prevviewz = mobj->viewz;
 
 	this->mo = mobj->ptr();
 

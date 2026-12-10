@@ -3726,8 +3726,14 @@ void CL_NetDemoMoveCam(const odaproto::clc::NetDemoMoveCam* msg)
 {
 	freecam_t* freecam = freecam_t::getmoviecam();
 
-	if (freecam)
+	if (freecam and freecam->mo)
 	{
+		freecam->mo->prevx = freecam->mo->x;
+		freecam->mo->prevy = freecam->mo->y;
+		freecam->mo->prevz = freecam->mo->z;
+		freecam->mo->prevangle = freecam->mo->angle;
+		freecam->mo->prevpitch = freecam->mo->pitch;
+		freecam->mo->prevviewz = freecam->mo->viewz;
 		freecam->moveToPosition(msg->x(), msg->y(), msg->z(), msg->angle(), msg->pitch());
 	}
 }

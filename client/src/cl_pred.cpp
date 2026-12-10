@@ -306,7 +306,7 @@ void CL_PredictFreecam()
 	if (not freecam or not cmdstate.IsFreecam())
 		return;
 
-	if (freecam->mo)
+	if (freecam->mo and not freecam->isMoviecam)
 	{
 		freecam->mo->prevx = freecam->mo->x;
 		freecam->mo->prevy = freecam->mo->y;

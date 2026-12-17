@@ -41,12 +41,14 @@
 #include "g_gametype.h"
 #include "g_game.h"
 #include "g_spree.h"
+#include "p_setup.h"
 
 #include "PacketHeaderType.h"
 #include "f_wipe.h"
 
 EXTERN_CVAR(sv_maxclients)
 EXTERN_CVAR(sv_maxplayers)
+EXTERN_CVAR(cl_noclip_spectator)
 
 // Want to press your luck loading previous-versioned netdemos?  Press this button!  Don't get a whammy!
 constexpr bool TRY_LOADING_OLD_NETDEMOS = false;
@@ -1793,6 +1795,18 @@ void NetDemo::readSnapshotData(std::vector<byte>& buf)
 
 	if (check != 0x1d)
 		fatalError("Bad snapshot");
+
+	// restore cams
+	// note firstcam_id is already restored in G_DoLoadLevel since it is also available in survival
+	const std::optional<mapthing2_t> start = P_GetFirstAvailableSpawn();
+
+	for (auto& cam : freecams)
+	{
+		if (cam.id != firstcam_id and cam.wipedOnLevelChange())
+		{
+			cam.build(start.value(), cam.needsPosition(), cl_noclip_spectator != 0.0f);
+		}
+	}
 
 	cmdstate.SetPlayerIds(cid);
 

@@ -1062,18 +1062,10 @@ void G_Ticker (void)
 				next_pos.angle = it->angle + (delta.angle * iteration);
 				next_pos.pitch = it->pitch + (delta.pitch * iteration);
 
-				// this happens on the first tic of writing deltas.. just remake it
-				if (mcam->mo == nullptr)
-				{
-					auto f = new AActor(next_pos.x, next_pos.y, next_pos.z, MT_FREECAM);
-					f->angle = next_pos.angle;
-					f->pitch = next_pos.pitch;
-
-					mcam->mo = f->ptr();
-				}
-
 				// needed so that interval snapshots will work
-				mcam->moveToPosition(next_pos.x, next_pos.y, next_pos.z, next_pos.angle, next_pos.pitch);
+				mcam->mo->angle = next_pos.angle;
+				mcam->mo->pitch = next_pos.pitch;
+				mcam->mo->SetOrigin(next_pos.x, next_pos.y, next_pos.z);
 
 				moviedemo.moveMovieCam(next_pos);
 

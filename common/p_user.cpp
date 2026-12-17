@@ -1041,8 +1041,7 @@ void P_FreecamThink(freecam_t& freecam)
 {
 	if (not freecam.mo)
 	{
-		PrintFmt("Warning: freecam does not have a valid Actor, resetting to consoleplayer\n");
-		cmdstate.ResetDisplayPlayer();
+		PrintFmt("Warning: freecam does not have a valid Actor\n");
 		return;
 	}
 

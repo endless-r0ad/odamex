@@ -42,6 +42,7 @@ struct save_pos_t
 class freecam_t
 {
 public:
+	freecam_t() = default;
 	freecam_t(byte id, mapthing2_t spawn, bool noclip);
 
 	byte id;
@@ -74,3 +75,5 @@ private:
 };
 
 inline std::list<freecam_t> freecams;
+
+void P_SerializeMoviecam(FArchive& arc);

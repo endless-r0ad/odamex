@@ -1048,6 +1048,8 @@ void G_Ticker (void)
 			if (moviedemo.isWritingDeltas())
 			{
 				const freecam_t* fcam = freecam_t::getfreecam(firstcam_id);
+				freecam_t* mcam = freecam_t::getfreecam(2);
+
 				const save_pos_t delta = fcam->getDelta();
 				const auto it = std::prev(fcam->save_positions.end(), 2);
 
@@ -1059,6 +1061,19 @@ void G_Ticker (void)
 				next_pos.z = it->z + (delta.z * iteration);
 				next_pos.angle = it->angle + (delta.angle * iteration);
 				next_pos.pitch = it->pitch + (delta.pitch * iteration);
+
+				// this happens on the first tic of writing deltas.. just remake it
+				if (mcam->mo == nullptr)
+				{
+					auto f = new AActor(next_pos.x, next_pos.y, next_pos.z, MT_FREECAM);
+					f->angle = next_pos.angle;
+					f->pitch = next_pos.pitch;
+
+					mcam->mo = f->ptr();
+				}
+
+				// needed so that interval snapshots will work
+				mcam->moveToPosition(next_pos.x, next_pos.y, next_pos.z, next_pos.angle, next_pos.pitch);
 
 				moviedemo.moveMovieCam(next_pos);
 

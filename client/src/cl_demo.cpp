@@ -1620,6 +1620,9 @@ void NetDemo::writeSnapshotData(std::vector<byte>& buf)
 
 	P_SerializeSprees(arc);
 
+	if (isMovie())
+		P_SerializeMoviecam(arc);
+
 	byte check = 0x1d;
 	arc << check;          // consistancy marker
 
@@ -1778,6 +1781,9 @@ void NetDemo::readSnapshotData(std::vector<byte>& buf)
 	arc >> level.time;
 
 	P_SerializeSprees(arc);
+
+	if (isMovie())
+		P_SerializeMoviecam(arc);
 
 	// read consistancy marker
 	byte check;

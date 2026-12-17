@@ -156,3 +156,61 @@ freecam_t* freecam_t::getmoviecam()
 
 	return nullptr;
 }
+
+void P_SerializeMoviecam(FArchive& arc)
+{
+	if (arc.IsStoring())
+	{
+		freecam_t* fcam = freecam_t::getmoviecam();
+
+		if (fcam and fcam->mo)
+		{
+			arc << 1;
+			arc << fcam->id << fcam->netname << fcam->cmd << fcam->isMoviecam
+				<< fcam->mo->x << fcam->mo->y << fcam->mo->z << fcam->mo->angle
+				<< fcam->mo->pitch << fcam->mo->viewz;
+		}
+	}
+	else
+	{
+		int camnum;
+		arc >> camnum;
+
+		// note only resize if the cam is not there yet (initial netplay)
+		if (camnum > 0 and camnum + 1 > freecams.size())
+		{
+			freecams.resize(camnum + 1);
+			freecam_t* cam = freecam_t::getfreecam(0);
+			cam->isMoviecam = true;
+		}
+
+		freecam_t* fcam = freecam_t::getmoviecam();
+
+		if (fcam)
+		{
+			arc >> fcam->id >> fcam->netname >> fcam->cmd >> fcam->isMoviecam;
+
+			fixed_t x;
+			fixed_t y;
+			fixed_t z;
+			fixed_t angle;
+			fixed_t pitch;
+			fixed_t viewz;
+
+			arc >> x >> y >> z >> angle >> pitch >> viewz;
+
+			auto* mobj = new AActor(x, y, z, MT_FREECAM);
+			mobj->angle = angle;
+			mobj->viewz = viewz;
+
+			mobj->prevx = x;
+			mobj->prevy = y;
+			mobj->prevz = z;
+			mobj->prevangle = angle;
+			mobj->prevpitch = pitch;
+			mobj->prevviewz = viewz;
+
+			fcam->mo = mobj->ptr();
+		}
+	}
+}

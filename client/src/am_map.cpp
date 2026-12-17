@@ -57,6 +57,7 @@
 
 AActor::AActorPtr& CL_GetDisplayCamera();
 argb_t CL_GetPlayerColor(const player_t&);
+bool CL_FreecamAllowSpy();
 
 EXTERN_CVAR(am_followplayer)
 
@@ -1783,7 +1784,7 @@ void AM_drawPlayers()
 		fixed_t mox;
 		fixed_t moy;
 
-		if (oi.enabled())
+		if (oi.enabled() and not paused)
 		{
 			moangle = p.mo->prevangle + FixedMul(p.mo->angle - p.mo->prevangle, render_lerp_amount);
 			mox = p.mo->prevx + FixedMul(p.mo->x - p.mo->prevx, render_lerp_amount);
@@ -1812,6 +1813,9 @@ void AM_drawPlayers()
 
 void AM_drawFreecams()
 {
+	if (not CL_FreecamAllowSpy())
+		return;
+
 	const AActor* camera = CL_GetDisplayCamera();
 	OInterpolation& oi = OInterpolation::getInstance();
 	const argb_t* palette = V_GetDefaultPalette()->colors;
@@ -1905,7 +1909,7 @@ void AM_drawHordeBoss(const AActor* t)
 		fixed_t thingx;
 		fixed_t thingy;
 
-		if (oi.enabled())
+		if (oi.enabled() and not paused)
 		{
 			thingx = t->prevx + FixedMul(t->x - t->prevx, render_lerp_amount);
 			thingy = t->prevy + FixedMul(t->y - t->prevy, render_lerp_amount);
@@ -1959,7 +1963,7 @@ void AM_drawCheatThing(const AActor* t)
 
 	fixed_t tangle;
 
-	if (oi.enabled())
+	if (oi.enabled() and not paused)
 	{
 		thingx = t->prevx + FixedMul(t->x - t->prevx, render_lerp_amount);
 		thingy = t->prevy + FixedMul(t->y - t->prevy, render_lerp_amount);
@@ -2039,10 +2043,12 @@ void AM_drawCheatThing(const AActor* t)
 
 	if (netdebug_automap)
 	{
+
+		const int mostRecentGametic =  gametic - 1; // Because gametic is incremented before the renderer runs.
 		screen->DrawTextStretched(CR_GREY,
 		                          CXMTOF(p.x - radius),
 		                          CYMTOF(p.y + radius) - V_LineHeight() * 2,
-		                          fmt::sprintf("%d", t->netid).c_str(),
+		                          fmt::sprintf("%d%c", t->netid, t->updatedDuringLocalTic == mostRecentGametic ? '!' : '\0').c_str(),
 		                          2, 2);
 	}
 }

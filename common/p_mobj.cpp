@@ -416,7 +416,7 @@ AActor::AActor()
 
 AActor::AActor(const AActor& other)
 	: DThinker(other), x(other.x), y(other.y), z(other.z), prevx(other.prevx), prevy(other.prevy),
-	  prevz(other.prevz), snext(other.snext), sprev(other.sprev), angle(other.angle),
+	  prevz(other.prevz), prevCaptureTic(other.prevCaptureTic), snext(other.snext), sprev(other.sprev), angle(other.angle),
 	  prevangle(other.prevangle), sprite(other.sprite), frame(other.frame),
 	  pitch(other.pitch), prevpitch(other.prevpitch), effects(other.effects),
 	  subsector(other.subsector),
@@ -462,6 +462,7 @@ AActor &AActor::operator= (const AActor &other)
     prevx = other.prevx;
     prevy = other.prevy;
     prevz = other.prevz;
+    prevCaptureTic = other.prevCaptureTic;
     snext = other.snext;
     sprev = other.sprev;
     angle = other.angle;
@@ -1144,6 +1145,16 @@ void P_TestActorMovement(AActor *mo, fixed_t tryx, fixed_t tryy, fixed_t tryz,
 	backup.toActor(mo);
 }
 
+void AActor::CapturePrevPosition()
+{
+	prevx = x;
+	prevy = y;
+	prevz = z;
+	prevangle = angle;
+	prevpitch = pitch;
+	prevCaptureTic = gametic;
+}
+
 void AActor::PostThink()
 {
 	++mobjtic;
@@ -1175,16 +1186,20 @@ void AActor::RunThink ()
 
 	if (not (this->type == MT_FREECAM))
 	{
-		prevx = x;
-		prevy = y;
-		prevz = z;
-	}
-  // True voodoo dolls have non-null player pointers, but we still want
-  // to update the dolls' previous angles, so check for that.
-	if ((not player or P_IsVoodooDoll(this)) and not (this->type == MT_FREECAM))
-	{
-		prevangle = angle;
-		prevpitch = pitch;
+		// True voodoo dolls have non-null player pointers, but we still want
+		// to update the dolls' previous angles, so check for that.
+		if (player and not P_IsVoodooDoll(this))
+		{
+			prevx = x;
+			prevy = y;
+			prevz = z;
+		}
+		else if (prevCaptureTic != gametic)
+		{
+			// Skip if a sector mover earlier in the thinker list already captured
+			// this tic's start position before moving us.
+			CapturePrevPosition();
+		}
 	}
 
 	// server removal of corpses only
@@ -1584,6 +1599,26 @@ int P_ThingInfoHeight(mobjinfo_t *mi)
 {
    return (P_AllowPassover() && mi->cdheight ?
        mi->cdheight : mi->height);
+}
+
+//
+// P_CeilingHangSpriteOffset
+//
+// With co_realactorheight 1, ceiling-hanging actors use their shorter
+// cdheight as their real height, so their hitbox sits flush with the
+// ceiling.
+//
+// Their sprites are still drawn for the original (taller) height,
+// so return how far the sprite must be lowered to look the same as it does
+// with co_realactorheight 0.
+//
+fixed_t P_CeilingHangSpriteOffset(const AActor* mo)
+{
+	if (not (mo->flags & MF_SPAWNCEILING) or not (mo->flags & MF_NOGRAVITY))
+		return 0;
+
+	const fixed_t offset = mo->info->height - P_ThingInfoHeight(mo->info);
+	return offset > 0 ? offset : 0;
 }
 
 static std::optional<MobjModeEnum> IdentifyMode(const AActor& mobj, int32_t state)

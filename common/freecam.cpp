@@ -91,13 +91,21 @@ void freecam_t::persistPosition()
 	}
 }
 
-void freecam_t::moveToPosition(fixed_t x, fixed_t y, fixed_t z, angle_t angle, fixed_t pitch)
+void freecam_t::teleportToPosition(fixed_t x, fixed_t y, fixed_t z, angle_t angle)
 {
 	if (this->mo)
 	{
 		this->mo->angle = angle;
-		this->mo->pitch = pitch;
+		this->mo->pitch = 0;
 		this->mo->SetOrigin(x, y, z);
+		this->mo->z = this->mo->floorz + VIEWHEIGHT;
+
+		// this is meant for large movements, so dont interpolate
+		this->mo->prevangle = this->mo->angle;
+		this->mo->prevpitch = this->mo->pitch;
+		this->mo->prevx = this->mo->x;
+		this->mo->prevy = this->mo->y;
+		this->mo->prevz = this->mo->z;
 	}
 }
 

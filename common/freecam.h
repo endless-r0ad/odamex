@@ -56,7 +56,7 @@ public:
 	void build(mapthing2_t spawn, bool setSpawnPos, bool noclip);
 	save_pos_t getPosition();
 	void persistPosition();
-	void moveToPosition(fixed_t x, fixed_t y, fixed_t z, angle_t angle, fixed_t pitch = 0);
+	void teleportToPosition(fixed_t x, fixed_t y, fixed_t z, angle_t angle);
 	void reset();
 	void setDelta(save_pos_t current, save_pos_t previous);
 	save_pos_t getDelta() const;

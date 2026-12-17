@@ -1679,7 +1679,7 @@ void CL_KillMobj(const odaproto::svc::KillMobj* msg)
 	    DeathSpotManager::getInstance().hasDeathSpot(cmdstate.GetConsolePlayerId()))
 	{
 		const DeathSpot_s spot = DeathSpotManager::getInstance().getDeathSpot(cmdstate.GetConsolePlayerId());
-		freecam->teleportToPosition(spot.x, spot.y, spot.z, spot.angle);
+		freecam->teleportToPosition(spot);
 	}
 }
 
@@ -3744,7 +3744,13 @@ void CL_NetDemoMoveCam(const odaproto::clc::NetDemoMoveCam* msg)
 		freecam->mo->prevangle = freecam->mo->angle;
 		freecam->mo->prevpitch = freecam->mo->pitch;
 		freecam->mo->prevviewz = freecam->mo->viewz;
-		freecam->moveToPosition(msg->x(), msg->y(), msg->z(), msg->angle(), msg->pitch());
+
+		freecam->mo->x = msg->x();
+		freecam->mo->y = msg->y();
+		freecam->mo->z = msg->z();
+		freecam->mo->angle = msg->angle();
+		freecam->mo->pitch = msg->pitch();
+		freecam->mo->viewz = msg->z() + freecam->mo->height;
 	}
 }
 

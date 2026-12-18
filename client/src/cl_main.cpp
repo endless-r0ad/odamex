@@ -1738,13 +1738,12 @@ BEGIN_COMMAND(movie)
 
 	if (moviedemo.startRecording(filename, NetDemo::MOVIE))
 	{
-		//moviedemo.addMovieCam(2);
-		freecam_t* freecam = freecam_t::getfreecam(2);
+		freecam_t* freecam = freecam_t::getfreecam(moviecam_id);
 		const std::optional<mapthing2_t> start = P_GetFirstAvailableSpawn();
 
 		if (not freecam and start.has_value())
 		{
-			auto* f = new freecam_t(2, start.value(), cl_noclip_spectator != 0.0f);
+			auto* f = new freecam_t(moviecam_id, start.value(), cl_noclip_spectator != 0.0f);
 			f->isMoviecam = true;
 			f->netname = "Moviecam";
 			freecams.push_back(*f);
@@ -1769,7 +1768,7 @@ BEGIN_COMMAND(movie_setpos)
 	}
 
 	freecam_t* fcam = freecam_t::getfreecam(firstcam_id);
-	freecam_t* mcam = freecam_t::getfreecam(2);
+	freecam_t* mcam = freecam_t::getmoviecam();
 
 	save_pos_t pos = fcam->getPosition();
 	pos.tic = netdemo.getNetdemotic();

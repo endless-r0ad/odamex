@@ -1048,7 +1048,7 @@ void G_Ticker (void)
 			if (moviedemo.isWritingDeltas())
 			{
 				const freecam_t* fcam = freecam_t::getfreecam(firstcam_id);
-				freecam_t* mcam = freecam_t::getfreecam(2);
+				freecam_t* mcam = freecam_t::getmoviecam();
 
 				const save_pos_t delta = fcam->getDelta();
 				const auto it = std::prev(fcam->save_positions.end(), 2);

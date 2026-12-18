@@ -190,7 +190,6 @@ void P_SerializeMoviecam(FArchive& arc)
 
 		if (fcam and fcam->mo)
 		{
-			arc << 1;
 			arc << fcam->id << fcam->netname << fcam->cmd << fcam->isMoviecam
 				<< fcam->mo->x << fcam->mo->y << fcam->mo->z << fcam->mo->angle
 				<< fcam->mo->pitch << fcam->mo->viewz;
@@ -198,17 +197,6 @@ void P_SerializeMoviecam(FArchive& arc)
 	}
 	else
 	{
-		int camnum;
-		arc >> camnum;
-
-		// note only resize if the cam is not there yet (initial netplay)
-		if (camnum > 0 and camnum + 1 > freecams.size())
-		{
-			freecams.resize(camnum + 1);
-			freecam_t* cam = freecam_t::getfreecam(0);
-			cam->isMoviecam = true;
-		}
-
 		freecam_t* fcam = freecam_t::getmoviecam();
 
 		if (fcam)

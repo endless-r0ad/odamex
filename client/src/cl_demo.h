@@ -43,7 +43,6 @@ public:
 	void capturePacketHeader(const PacketHeaderType& header);
 	void writeMapChange();
 	void writeIntermission();
-	void addMovieCam(const uint32_t freecam_id);
 	void moveMovieCam(const save_pos_t pos);
 	void writeDeltas();
 

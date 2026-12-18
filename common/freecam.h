@@ -28,6 +28,9 @@
 // the freecam that is auto-added when CL_FreecamAllowedOnLevel
 inline constexpr byte firstcam_id = 1;
 
+// the cam written to moviedemo
+inline constexpr byte moviecam_id = 255;
+
 struct save_pos_t
 {
 	int tic{0};
@@ -46,7 +49,7 @@ public:
 	freecam_t() = default;
 	freecam_t(byte id, mapthing2_t spawn, bool noclip);
 
-	byte id;
+	byte id = 0;
 	std::string netname = "Freecam";
 	AActor::AActorPtr mo;
 

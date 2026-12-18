@@ -1163,6 +1163,9 @@ void NetDemo::writeConnectionSequence()
 
 	// Server spawns the player
 	captured.Write( SVC_SpawnPlayer(player), isMovie() );
+
+	if (isMovie())
+		captured.Write( CLC_NetdemoMovie(moviecam_id), isMovie() );
 }
 
 
@@ -1836,12 +1839,6 @@ void NetDemo::readSnapshotData(std::vector<byte>& buf)
 	// Make sure the message handling understands that the player is fully up-to-date.
 	// Especially important for rollback replication.
 	::hasReceivedFullUpdate = true;
-}
-
-void NetDemo::addMovieCam(const uint32_t freecam_id)
-{
-	captured.Write(CLC_NetdemoMovie(freecam_id), isMovie());
-	writeMessages();
 }
 
 void NetDemo::moveMovieCam(const save_pos_t pos)

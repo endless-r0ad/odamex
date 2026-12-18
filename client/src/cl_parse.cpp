@@ -3721,7 +3721,7 @@ void CL_NetDemoMovie(const odaproto::clc::NetDemoMovie* msg)
 	freecam_t* freecam = freecam_t::getfreecam(msg->freecam_id());
 	const std::optional<mapthing2_t> start = P_GetFirstAvailableSpawn();
 
-	if (not freecam and start.has_value())
+	if (msg->freecam_id() == moviecam_id and not freecam and start.has_value())
 	{
 		auto* f = new freecam_t(msg->freecam_id(), start.value(), cl_noclip_spectator != 0.0f);
 		f->isMoviecam = true;

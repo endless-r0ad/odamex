@@ -673,69 +673,6 @@ void CL_CheckDisplayPlayer(void)
 
 }
 
-//
-// CL_SpyCycle
-//
-// Cycles through the point-of-view of players in the game.  Checks
-// are made to ensure only spectators can view enemy players.
-//
-template<class Iterator>
-void CL_SpyCycle(const Iterator& begin, const Iterator& end, bool forward)
-{
-	// Make sure we have players to iterate over
-	if (players.empty())
-		return;
-
-	if (gamestate == GS_INTERMISSION)
-	{
-		cmdstate.ResetDisplayPlayer();
-		return;
-	}
-
-	if (!validplayer(displayplayer()))
-	{
-		CL_CheckDisplayPlayer();
-		return;
-	}
-
-	// set the sentinal iterator to point to displayplayer
-	Iterator sentinal = begin;
-	while (sentinal != end and sentinal->id != cmdstate.GetDisplayPlayerId())
-		++sentinal;
-
-	// We can't find the displayplayer.  This is bad.
-	if (sentinal == end)
-		return;
-
-	// iterate through all of the players until we reach sentinal again
-	Iterator it = sentinal;
-
-	do
-	{
-		// Increment iterator and wrap around if we hit end.
-		// The sentinal will stop the lop.
-		if (++it == end)
-		{
-			if (freecams.empty() or not CL_FreecamAllowSpy())
-			{
-				it = begin;
-			}
-			else // freecams available
-			{
-				cmdstate.SetFreecamId(forward ? freecams.front().id : freecams.back().id);
-				R_ForceViewWindowResize();
-				ST_ForceRefresh();
-				return;
-			}
-
-		}
-
-		if (CL_SpyPlayerIfAble(*it))
-			return;
-
-	} while (it != sentinal);
-}
-
 bool CL_SpyPlayerIfAble(player_t& player)
 {
 	// spectators only cycle between active players
@@ -757,39 +694,77 @@ bool CL_SpyPlayerIfAble(player_t& player)
 	return false;
 }
 
-void CL_SpyCycleFreecams(bool forward)
+//
+// CL_SpyCycle
+//
+// Cycles through the point-of-view of players in the game.  Checks
+// are made to ensure only spectators can view enemy players.
+//
+void CL_SpyCycle(bool forward)
 {
-	const byte current_id = cmdstate.GetFreecamId();
-
-	if (players.empty() and freecams.empty())
+	// Make sure we have players to iterate over
+	if (players.empty())
 		return;
 
-	const freecam_t* nextcam = freecam_t::getfreecam(forward ? current_id + 1 : current_id - 1);
-
-	if (nextcam)
+	if (gamestate == GS_INTERMISSION)
 	{
-		cmdstate.SetFreecamId(nextcam->id);
+		cmdstate.ResetDisplayPlayer();
+		return;
 	}
-	else // back to players
+
+	if (cmdstate.IsPlayer() and not validplayer(displayplayer()))
 	{
-		if (forward)
+		CL_CheckDisplayPlayer();
+		return;
+	}
+
+	SpyCycler currentSpy = cmdstate.GetCurrentSpyCycler();
+	std::vector<SpyCycler> availableSpys;
+
+	for (auto& player : players)
+		availableSpys.push_back({player.id, MT_PLAYER});
+
+	for (auto& freecam : freecams)
+		availableSpys.push_back({freecam.id, MT_FREECAM});
+
+	if (not forward)
+		std::reverse(availableSpys.begin(), availableSpys.end());
+
+	bool seenCurrent = false;
+	bool switched = false;
+
+	for (int i = 0; i < availableSpys.size() * 2; ++i)
+	{
+		const auto& spy = availableSpys[i % availableSpys.size()];
+
+		if (seenCurrent)
 		{
-			for (auto& player : players)
+			switch (spy.mobj)
 			{
-				if (CL_SpyPlayerIfAble(player))
+				case MT_PLAYER:
+					switched = CL_SpyPlayerIfAble(idplayer(spy.id));
+					break;
+				case MT_FREECAM:
+					if (CL_FreecamAllowSpy())
+					{
+						cmdstate.SetFreecamId(spy.id);
+						switched = true;
+					}
 					break;
 			}
-		}
-		else
-		{
-			for (auto& player : std::ranges::reverse_view(players))
+
+			if (switched)
 			{
-				if (CL_SpyPlayerIfAble(player))
-					break;
+				R_ForceViewWindowResize();
+				ST_ForceRefresh();
+				return;
 			}
 		}
-		R_ForceViewWindowResize();
-		ST_ForceRefresh();
+
+		if (spy.id == currentSpy.id and spy.mobj == currentSpy.mobj)
+		{
+			seenCurrent = true;
+		}
 	}
 }
 
@@ -1295,19 +1270,13 @@ END_COMMAND (flagnext)
 
 BEGIN_COMMAND (spynext)
 {
-	if (cmdstate.IsFreecam())
-		CL_SpyCycleFreecams(true);
-	else
-		CL_SpyCycle(players.begin(), players.end(), true);
+	CL_SpyCycle(true);
 }
 END_COMMAND (spynext)
 
 BEGIN_COMMAND (spyprev)
 {
-	if (cmdstate.IsFreecam())
-		CL_SpyCycleFreecams(false);
-	else
-		CL_SpyCycle(players.rbegin(), players.rend(), false);
+	CL_SpyCycle(false);
 }
 END_COMMAND (spyprev)
 

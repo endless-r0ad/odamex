@@ -647,6 +647,12 @@ enum class DisplayingMobj
 	FREECAM,
 };
 
+struct SpyCycler
+{
+	byte id;
+	int32_t mobj;
+};
+
 //
 // CommandingState
 //
@@ -714,6 +720,12 @@ public:
 	[[nodiscard]] bool IsSelf() const
 	{
 		return (displaying == DisplayingMobj::CONSOLEPLAYER);
+	}
+	[[nodiscard]] SpyCycler GetCurrentSpyCycler() const
+	{
+		if (IsPlayer())
+			return {displayplayer_id, MT_PLAYER};
+		return {freecam_id, MT_FREECAM};
 	}
 };
 

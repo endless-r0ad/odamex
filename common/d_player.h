@@ -645,6 +645,7 @@ enum class DisplayingMobj
 	CONSOLEPLAYER,
 	REMOTEPLAYER,
 	FREECAM,
+	MOVIECAM,
 };
 
 struct SpyCycler
@@ -701,7 +702,7 @@ public:
 	{
 		freecam_id = id;
 		displayplayer_id = nullplayer_id;
-		displaying = DisplayingMobj::FREECAM;
+		displaying = id == moviecam_id ? DisplayingMobj::MOVIECAM : DisplayingMobj::FREECAM;
 	}
 
 	[[nodiscard]] bool IsPlayer() const
@@ -711,7 +712,7 @@ public:
 	}
 	[[nodiscard]] bool IsFreecam() const
 	{
-		return (displaying == DisplayingMobj::FREECAM);
+		return (displaying == DisplayingMobj::FREECAM or displaying == DisplayingMobj::MOVIECAM);
 	}
 	[[nodiscard]] bool IsSpying() const
 	{

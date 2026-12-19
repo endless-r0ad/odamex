@@ -782,6 +782,7 @@ AActor::AActorPtr& CL_GetDisplayCamera()
 		case DisplayingMobj::REMOTEPLAYER:
 		    return displayplayer().camera;
 		case DisplayingMobj::FREECAM:
+	    case DisplayingMobj::MOVIECAM:
 		    return freecam_t::getfreecam(cmdstate.GetFreecamId())->mo;
 	}
 }
@@ -799,6 +800,7 @@ AActor::AActorPtr& CL_GetDisplayMobj()
 		case DisplayingMobj::REMOTEPLAYER:
 		    return displayplayer().mo;
 		case DisplayingMobj::FREECAM:
+	    case DisplayingMobj::MOVIECAM:
 		    return freecam_t::getfreecam(cmdstate.GetFreecamId())->mo;
 	}
 }
@@ -819,6 +821,7 @@ void NetUpdate (void)
 	{
 		case DisplayingMobj::CONSOLEPLAYER:
 		case DisplayingMobj::REMOTEPLAYER:
+	    case DisplayingMobj::MOVIECAM:
 			G_BuildTiccmd(consoleplayer().netcmds[gametic % BACKUPTICS]);
 		    break;
 		case DisplayingMobj::FREECAM:

@@ -421,7 +421,7 @@ bool NetDemo::startRecording(const std::string& filename, netdemo_t demo_t)
 	}
 
 	state = NetDemo::st_recording;
-	PrintFmt(PRINT_HIGH, "Recording netdemo {}.\n", filename);
+	PrintFmt(PRINT_HIGH, "Recording {} {}.\n", isMovie() ? "moviedemo" : "netdemo", filename);
 
 	if (connected)
 	{
@@ -633,7 +633,7 @@ bool NetDemo::stopRecording()
 
 	demofp.close();
 
-	PrintFmt(PRINT_HIGH, "Demo recording has stopped.\n");
+	PrintFmt(PRINT_HIGH, "{} demo recording has stopped.\n", isMovie() ? "Movie" : "Clientside");
 	reset();
 	return true;
 }

@@ -1002,6 +1002,12 @@ void CL_LoadMap(const odaproto::svc::LoadMap* msg)
 	if (splitnetdemo)
 		netdemo.stopRecording();
 
+	if (not moviedemo.isStopped())
+	{
+		moviedemo.stopRecording();
+		freecams.clear();
+	}
+
 	size_t wadcount = msg->wadnames_size();
 	OWantFiles newwadfiles;
 	newwadfiles.reserve(wadcount);

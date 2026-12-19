@@ -405,6 +405,9 @@ void CL_QuitNetGame(const netQuitReason_e reason)
 	if (netdemo.isRecording())
 		netdemo.stopRecording();
 
+	if (not moviedemo.isStopped())
+		moviedemo.stopRecording();
+
 	if (netdemo.isInPlayback())
 		netdemo.stopPlaying();
 

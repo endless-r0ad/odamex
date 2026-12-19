@@ -1705,6 +1705,13 @@ BEGIN_COMMAND(movie)
 		return;
 	}
 
+	if (not moviedemo.isStopped())
+	{
+		PrintFmt(PRINT_HIGH, "Already recording a moviedemo. Please stop recording before "
+		                     "beginning a new moviedemo recording\n");
+		return;
+	}
+
 	std::string filename;
 	if (argc > 1 && strlen(argv[1]) > 0)
 		filename = CL_GenerateNetDemoFileName(argv[1]);
@@ -1730,7 +1737,7 @@ END_COMMAND(movie)
 
 BEGIN_COMMAND(movie_setpos)
 {
-	if (not moviedemo.isRecording() and not moviedemo.isPaused())
+	if (not moviedemo.isStopped())
 	{
 		PrintFmt(PRINT_HIGH, "movie_setpos can only be used while movie is recording\n");
 		return;
@@ -1755,6 +1762,7 @@ BEGIN_COMMAND(movie_setpos)
 
 		moviedemo.moveMovieCam(pos);
 		moviedemo.pauseRecording();
+		PrintFmt(PRINT_HIGH, "Initial movie position set, continue playback and set the next position\n");
 	}
 	else
 	{
@@ -1762,7 +1770,7 @@ BEGIN_COMMAND(movie_setpos)
 
 		if (netdemo.getNetdemotic() - last_pos.tic == 0)
 		{
-			PrintFmt(PRINT_HIGH, "Already set a position this tic ");
+			PrintFmt(PRINT_HIGH, "Already set a position this tic, continue playback and set the next position\n");
 			return;
 		}
 

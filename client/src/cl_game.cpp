@@ -1072,6 +1072,7 @@ void G_Ticker (void)
 				if (delta.tic == netdemo.getNetdemotic())
 				{
 					moviedemo.pauseRecording();
+					PrintFmt(PRINT_HIGH, "Successfully wrote movie deltas, continue playback and set the next position\n");
 				}
 			}
 

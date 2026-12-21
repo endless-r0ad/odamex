@@ -1737,7 +1737,7 @@ END_COMMAND(movie)
 
 BEGIN_COMMAND(movie_setpos)
 {
-	if (not moviedemo.isStopped())
+	if (not (moviedemo.isRecording() or moviedemo.isPaused()))
 	{
 		PrintFmt(PRINT_HIGH, "movie_setpos can only be used while movie is recording\n");
 		return;

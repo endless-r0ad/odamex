@@ -1053,29 +1053,34 @@ void G_Ticker (void)
 				const save_pos_t delta = fcam->getDelta();
 				const auto it = std::prev(fcam->save_positions.end(), 2);
 
-				const int iteration = netdemo.getNetdemotic() - it->tic;
-				save_pos_t next_pos;
-
-				next_pos.x = it->x + (delta.x * iteration);
-				next_pos.y = it->y + (delta.y * iteration);
-				next_pos.z = it->z + (delta.z * iteration);
-				next_pos.angle = it->angle + (delta.angle * iteration);
-				next_pos.pitch = it->pitch + (delta.pitch * iteration);
-
-				// needed so that interval snapshots will work
-				mcam->mo->angle = next_pos.angle;
-				mcam->mo->pitch = next_pos.pitch;
-				mcam->mo->SetOrigin(next_pos.x, next_pos.y, next_pos.z);
-
-				moviedemo.moveMovieCam(next_pos);
-
 				if (delta.tic == netdemo.getNetdemotic())
 				{
 					moviedemo.pauseRecording();
-					PrintFmt(PRINT_HIGH, "Successfully wrote movie deltas, continue playback and set the next position\n");
+				}
+				else
+				{
+					const int iteration = netdemo.getNetdemotic() - it->tic;
+					save_pos_t next_pos;
+
+					next_pos.x = it->x + (delta.x * iteration);
+					next_pos.y = it->y + (delta.y * iteration);
+					next_pos.z = it->z + (delta.z * iteration);
+					next_pos.angle = it->angle + (delta.angle * iteration);
+					next_pos.pitch = it->pitch + (delta.pitch * iteration);
+
+					// needed so that interval snapshots will work
+					mcam->mo->angle = next_pos.angle;
+					mcam->mo->pitch = next_pos.pitch;
+					mcam->mo->SetOrigin(next_pos.x, next_pos.y, next_pos.z);
+
+					moviedemo.moveMovieCam(next_pos);
+
+					if (delta.tic - 1 == netdemo.getNetdemotic())
+					{
+						PrintFmt(PRINT_HIGH, "Successfully wrote movie deltas, continue playback and set the next position\n");
+					}
 				}
 			}
-
 			moviedemo.writeMessages();
 		}
 	}

@@ -93,6 +93,8 @@ bool	C_DoSpectatorKey(const event_t& ev);
 
 void	CL_QuitCommand();
 
+void	CL_WriteMovieDeltas();
+
 fixed_t P_TickWeaponBobX();
 fixed_t P_TickWeaponBobY();
 
@@ -1044,43 +1046,7 @@ void G_Ticker (void)
 		if (moviedemo.isRecording())
 		{
 			moviedemo.capture(&net_message);
-
-			if (moviedemo.isWritingDeltas())
-			{
-				const freecam_t* fcam = freecam_t::getfreecam(firstcam_id);
-				freecam_t* mcam = freecam_t::getmoviecam();
-
-				const save_pos_t delta = fcam->getDelta();
-				const auto it = std::prev(fcam->save_positions.end(), 2);
-
-				if (delta.tic == netdemo.getNetdemotic())
-				{
-					moviedemo.pauseRecording();
-				}
-				else
-				{
-					const int iteration = netdemo.getNetdemotic() - it->tic;
-					save_pos_t next_pos;
-
-					next_pos.x = it->x + (delta.x * iteration);
-					next_pos.y = it->y + (delta.y * iteration);
-					next_pos.z = it->z + (delta.z * iteration);
-					next_pos.angle = it->angle + (delta.angle * iteration);
-					next_pos.pitch = it->pitch + (delta.pitch * iteration);
-
-					// needed so that interval snapshots will work
-					mcam->mo->angle = next_pos.angle;
-					mcam->mo->pitch = next_pos.pitch;
-					mcam->mo->SetOrigin(next_pos.x, next_pos.y, next_pos.z);
-
-					moviedemo.moveMovieCam(next_pos);
-
-					if (delta.tic - 1 == netdemo.getNetdemotic())
-					{
-						PrintFmt(PRINT_HIGH, "Successfully wrote movie deltas, continue playback and set the next position\n");
-					}
-				}
-			}
+			CL_WriteMovieDeltas();
 			moviedemo.writeMessages();
 		}
 	}
@@ -2303,3 +2269,48 @@ bool G_CheckDemoStatus (void)
 	return false;
 }
 
+//
+// CL_WriteMovieDeltas
+// writes the delta move to the moviedemo, for 2 saved positions
+// pauses recording when finished so that next delta can be set
+//
+void CL_WriteMovieDeltas()
+{
+	if (moviedemo.isWritingDeltas())
+	{
+		const freecam_t* fcam = freecam_t::getfreecam(firstcam_id);
+		freecam_t* mcam = freecam_t::getmoviecam();
+
+		const save_pos_t delta = fcam->getDelta();
+		const auto it = std::prev(fcam->save_positions.end(), 2);
+
+		if (delta.tic == netdemo.getNetdemotic())
+		{
+			moviedemo.pauseRecording();
+		}
+		else
+		{
+			const int iteration = netdemo.getNetdemotic() - it->tic;
+			save_pos_t next_pos;
+
+			next_pos.x = it->x + (delta.x * iteration);
+			next_pos.y = it->y + (delta.y * iteration);
+			next_pos.z = it->z + (delta.z * iteration);
+			next_pos.angle = it->angle + (delta.angle * iteration);
+			next_pos.pitch = it->pitch + (delta.pitch * iteration);
+
+			// needed so that interval snapshots will work
+			mcam->mo->angle = next_pos.angle;
+			mcam->mo->pitch = next_pos.pitch;
+			mcam->mo->SetOrigin(next_pos.x, next_pos.y, next_pos.z);
+
+			moviedemo.moveMovieCam(next_pos);
+
+			if (delta.tic - 1 == netdemo.getNetdemotic())
+			{
+				PrintFmt(PRINT_HIGH, "Successfully wrote movie deltas, continue playback "
+				                     "and set the next position\n");
+			}
+		}
+	}
+}

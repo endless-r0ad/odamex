@@ -1708,6 +1708,12 @@ BEGIN_COMMAND(movie)
 		return;
 	}
 
+	if (netdemo.isInPlayback() and netdemo.isMovie())
+	{
+		PrintFmt(PRINT_HIGH, "Movie cannot be made from this netdemo (its already a movie)\n");
+		return;
+
+	}
 	if (not moviedemo.isStopped())
 	{
 		PrintFmt(PRINT_HIGH, "Already recording a moviedemo. Please stop recording before "

@@ -1755,6 +1755,12 @@ BEGIN_COMMAND(movie_setpos)
 	freecam_t* fcam = freecam_t::getfreecam(firstcam_id);
 	freecam_t* mcam = freecam_t::getmoviecam();
 
+	if (not fcam->mo or not mcam->mo)
+	{
+		PrintFmt(PRINT_HIGH, "something went wrong, freecam mobj not found, cant set position\n");
+		return;
+	}
+
 	save_pos_t pos = fcam->getPosition();
 	pos.tic = netdemo.getNetdemotic();
 

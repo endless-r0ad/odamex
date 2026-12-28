@@ -105,23 +105,6 @@ void freecam_t::dontInterpolateThisTic()
 	}
 }
 
-void freecam_t::teleportToPosition(save_pos_t spot)
-{
-	if (this->mo)
-	{
-		this->mo->angle = spot.angle;
-		this->mo->pitch = spot.pitch;
-		this->mo->SetOrigin(spot.x, spot.y, spot.z);
-
-		// this is meant for large movements, so dont interpolate
-		this->mo->prevangle = this->mo->angle;
-		this->mo->prevpitch = this->mo->pitch;
-		this->mo->prevx = this->mo->x;
-		this->mo->prevy = this->mo->y;
-		this->mo->prevz = this->mo->z;
-	}
-}
-
 void freecam_t::reset()
 {
 	this->persist.clear();

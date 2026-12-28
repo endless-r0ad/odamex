@@ -1761,7 +1761,9 @@ BEGIN_COMMAND(movie_setpos)
 	if (fcam->save_positions.empty())
 	{
 		fcam->save_positions.emplace_back(pos);
-		mcam->teleportToPosition(pos);
+		CL_TeleportThing(mcam->mo, pos.x, pos.y, pos.z);
+		mcam->mo->angle = pos.angle;
+		mcam->mo->pitch = pos.pitch;
 
 		moviedemo.moveMovieCam(pos);
 		moviedemo.pauseRecording();

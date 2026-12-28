@@ -2069,8 +2069,9 @@ void DoomHUD()
 	// when using automap
 	if (cmdstate.IsFreecam())
 	{
+		const freecam_t* cam = freecam_t::getfreecam(cmdstate.GetFreecamId());
 		hud::DrawText(0, st_y, hud_scale, hud::X_CENTER, hud::Y_BOTTOM, hud::X_CENTER,
-		              hud::Y_BOTTOM, "Freecam", CR_WHITE);
+		              hud::Y_BOTTOM, cam->netname.c_str(), CR_WHITE);
 	}
 
 	st_y += V_LineHeight() + 1;

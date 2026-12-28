@@ -50,15 +50,16 @@ void freecam_t::build(mapthing2_t spawn, bool setSpawnPos, bool noclip)
 	mobj->prevangle = mobj->angle;
 	mobj->prevpitch = mobj->pitch;
 
-	// recalc starting z once we have floorz
+	// starting viewz will be VIEWHEIGHT
 	if (setSpawnPos)
 	{
-		persist.z = mobj->floorz + VIEWHEIGHT;
+		persist.z = mobj->floorz + (VIEWHEIGHT - mobj->height);
 	}
 
 	mobj->z = persist.z;
-	mobj->prevz = persist.z;
 	mobj->viewz = persist.z + mobj->height;
+
+	mobj->prevz = persist.z;
 	mobj->prevviewz = mobj->viewz;
 
 	this->mo = mobj->ptr();
@@ -91,21 +92,16 @@ void freecam_t::persistPosition()
 	}
 }
 
-void freecam_t::teleportToPosition(DeathSpot_s spot)
+void freecam_t::dontInterpolateThisTic()
 {
 	if (this->mo)
 	{
-		this->mo->angle = spot.angle;
-		this->mo->pitch = 0;
-		this->mo->SetOrigin(spot.x, spot.y, spot.z);
-		this->mo->z = this->mo->floorz + VIEWHEIGHT;
-
-		// this is meant for large movements, so dont interpolate
 		this->mo->prevangle = this->mo->angle;
 		this->mo->prevpitch = this->mo->pitch;
 		this->mo->prevx = this->mo->x;
 		this->mo->prevy = this->mo->y;
 		this->mo->prevz = this->mo->z;
+		this->mo->prevviewz = this->mo->viewz;
 	}
 }
 

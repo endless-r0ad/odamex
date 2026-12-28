@@ -60,8 +60,7 @@ public:
 	void build(mapthing2_t spawn, bool setSpawnPos, bool noclip);
 	save_pos_t getPosition();
 	void persistPosition();
-	void teleportToPosition(DeathSpot_s spot);
-	void teleportToPosition(save_pos_t spot);
+	void dontInterpolateThisTic();
 	void reset();
 	void setDelta(save_pos_t current, save_pos_t previous);
 	save_pos_t getDelta() const;

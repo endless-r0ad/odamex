@@ -3747,23 +3747,21 @@ void CL_NetDemoMovie(const odaproto::clc::NetDemoMovie* msg)
 
 void CL_NetDemoMoveCam(const odaproto::clc::NetDemoMoveCam* msg)
 {
-	freecam_t* freecam = freecam_t::getmoviecam();
+	freecam_t* moviecam = freecam_t::getmoviecam();
 
-	if (freecam and freecam->mo)
+	if (moviecam and moviecam->mo)
 	{
-		freecam->mo->prevx = freecam->mo->x;
-		freecam->mo->prevy = freecam->mo->y;
-		freecam->mo->prevz = freecam->mo->z;
-		freecam->mo->prevangle = freecam->mo->angle;
-		freecam->mo->prevpitch = freecam->mo->pitch;
-		freecam->mo->prevviewz = freecam->mo->viewz;
+		moviecam->mo->prevx = moviecam->mo->x;
+		moviecam->mo->prevy = moviecam->mo->y;
+		moviecam->mo->prevz = moviecam->mo->z;
+		moviecam->mo->prevangle = moviecam->mo->angle;
+		moviecam->mo->prevpitch = moviecam->mo->pitch;
+		moviecam->mo->prevviewz = moviecam->mo->viewz;
 
-		freecam->mo->x = msg->x();
-		freecam->mo->y = msg->y();
-		freecam->mo->z = msg->z();
-		freecam->mo->angle = msg->angle();
-		freecam->mo->pitch = msg->pitch();
-		freecam->mo->viewz = msg->z() + freecam->mo->height;
+		CL_TeleportThing(moviecam->mo, msg->x(), msg->y(), msg->z());
+		moviecam->mo->angle = msg->angle();
+		moviecam->mo->pitch = msg->pitch();
+		moviecam->mo->viewz = msg->z() + moviecam->mo->height;
 	}
 }
 

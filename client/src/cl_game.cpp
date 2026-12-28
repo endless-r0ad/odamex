@@ -2310,9 +2310,9 @@ void CL_WriteMovieDeltas()
 			next_pos.pitch = it->pitch + (delta.pitch * iteration);
 
 			// needed so that interval snapshots will work
+			CL_TeleportThing(mcam->mo, next_pos.x, next_pos.y, next_pos.z);
 			mcam->mo->angle = next_pos.angle;
 			mcam->mo->pitch = next_pos.pitch;
-			mcam->mo->SetOrigin(next_pos.x, next_pos.y, next_pos.z);
 
 			moviedemo.moveMovieCam(next_pos);
 

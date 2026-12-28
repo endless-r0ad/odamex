@@ -315,6 +315,11 @@ void CL_PredictFreecams()
 {
 	for (auto& freecam : freecams)
 	{
+		if (freecam.isMoviecam)
+		{
+			continue;
+		}
+
 		if (freecam.mo)
 		{
 			freecam.mo->prevx = freecam.mo->x;

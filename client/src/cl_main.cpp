@@ -1700,24 +1700,23 @@ BEGIN_COMMAND(netseek)
 }
 END_COMMAND(netseek)
 
-BEGIN_COMMAND(movie)
+BEGIN_COMMAND(netclip)
 {
 	if (not netdemo.isInPlayback())
 	{
-		PrintFmt(PRINT_HIGH, "Movie can only be made during netdemo playback\n");
+		PrintFmt(PRINT_HIGH, "A netdemo clip can only be made during playback of a netdemo\n");
 		return;
 	}
 
 	if (netdemo.isInPlayback() and netdemo.isMovie())
 	{
-		PrintFmt(PRINT_HIGH, "Movie cannot be made from this netdemo (its already a movie)\n");
+		PrintFmt(PRINT_HIGH, "A netdemo clip cannot be made from another clip\n");
 		return;
-
 	}
+
 	if (not moviedemo.isStopped())
 	{
-		PrintFmt(PRINT_HIGH, "Already recording a moviedemo. Please stop recording before "
-		                     "beginning a new moviedemo recording\n");
+		PrintFmt(PRINT_HIGH, "Already recording a netclip. Please stop recording before beginning a new recording\n");
 		return;
 	}
 
@@ -1742,19 +1741,19 @@ BEGIN_COMMAND(movie)
 		moviedemo.writeMapChange();
 	}
 }
-END_COMMAND(movie)
+END_COMMAND(netclip)
 
-BEGIN_COMMAND(movie_setpos)
+BEGIN_COMMAND(netclip_savepos)
 {
 	if (not (moviedemo.isRecording() or moviedemo.isPaused()))
 	{
-		PrintFmt(PRINT_HIGH, "movie_setpos can only be used while movie is recording\n");
+		PrintFmt(PRINT_HIGH, "netclip_savepos can only be used while a netdemo clip is recording\n");
 		return;
 	}
 
 	if (not netdemo.isPaused())
 	{
-		PrintFmt(PRINT_HIGH, "pause the netdemo playback to use movie_setpos\n");
+		PrintFmt(PRINT_HIGH, "pause the netdemo playback to use netclip_savepos\n");
 		return;
 	}
 
@@ -1763,7 +1762,7 @@ BEGIN_COMMAND(movie_setpos)
 
 	if (not fcam->mo or not mcam->mo)
 	{
-		PrintFmt(PRINT_HIGH, "something went wrong, freecam mobj not found, cant set position\n");
+		PrintFmt(PRINT_HIGH, "something went wrong, freecam mobj not found, cant save position\n");
 		return;
 	}
 
@@ -1779,7 +1778,7 @@ BEGIN_COMMAND(movie_setpos)
 
 		moviedemo.moveMovieCam(pos);
 		moviedemo.pauseRecording();
-		PrintFmt(PRINT_HIGH, "Initial movie position set, continue playback and set the next position\n");
+		PrintFmt(PRINT_HIGH, "Initial moviecam position set, continue playback and save the next position\n");
 	}
 	else
 	{
@@ -1787,7 +1786,7 @@ BEGIN_COMMAND(movie_setpos)
 
 		if (netdemo.getNetdemotic() - last_pos.tic == 0)
 		{
-			PrintFmt(PRINT_HIGH, "Already set a position this tic, continue playback and set the next position\n");
+			PrintFmt(PRINT_HIGH, "Already saved a position this tic, continue playback and save the next position\n");
 			return;
 		}
 
@@ -1798,7 +1797,7 @@ BEGIN_COMMAND(movie_setpos)
 		netdemo.seekNetdemotic(last_pos.tic);
 	}
 }
-END_COMMAND(movie_setpos)
+END_COMMAND(netclip_savepos)
 
 //
 // CL_MoveThing

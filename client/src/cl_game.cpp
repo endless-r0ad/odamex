@@ -2286,7 +2286,7 @@ bool G_CheckDemoStatus (void)
 //
 void CL_WriteMovieDeltas()
 {
-	if (moviedemo.isWritingDeltas())
+	if (moviedemo.isRecordingDeltas())
 	{
 		const freecam_t* fcam = freecam_t::getfreecam(firstcam_id);
 		freecam_t* mcam = freecam_t::getmoviecam();

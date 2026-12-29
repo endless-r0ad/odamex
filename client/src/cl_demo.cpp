@@ -583,13 +583,13 @@ bool NetDemo::resume()
 }
 
 
-bool NetDemo::pauseRecording(bool writeDeltas, int moviePauseTic)
+bool NetDemo::pauseRecording(bool forDeltas, int moviePauseTic)
 {
 	if (isMovie())
 	{
 		timingdemo = false;
 		oldstate = state;
-		state = writeDeltas ? NetDemo::st_write_after_pause : NetDemo::st_paused;
+		state = forDeltas ? NetDemo::st_paused_deltas_next : NetDemo::st_paused;
 		movie_pause_tic = moviePauseTic;
 		return true;
 	}
@@ -723,7 +723,7 @@ bool NetDemo::atSnapshotInterval()
 }
 
 
-bool NetDemo::ticker(int moviePauseTic)
+bool NetDemo::ticker(int nextPauseTic)
 {
 	if (not isInPlayback())
 		return false;
@@ -733,9 +733,9 @@ bool NetDemo::ticker(int moviePauseTic)
 		netdemotic++;
 		if (netdemotic == pause_netdemotic)
 		{
-			if (moviePauseTic > pause_netdemotic)
+			if (nextPauseTic > pause_netdemotic)
 			{
-				pause_netdemotic = moviePauseTic;
+				pause_netdemotic = nextPauseTic;
 			}
 			else
 			{
@@ -1846,9 +1846,9 @@ void NetDemo::moveMovieCam(const save_pos_t pos)
 	captured.Write(CLC_NetdemoMoveCam(pos), isMovie());
 }
 
-void NetDemo::writeDeltas()
+void NetDemo::startRecordingMoviecamDeltas()
 {
-	if (isMovie() and writeAfterPause())
+	if (isMovie() and isPausedWaitingToRecordDeltas())
 	{
 		oldstate = state;
 		state = st_recording_delta;

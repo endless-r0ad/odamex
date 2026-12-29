@@ -870,7 +870,7 @@ void CL_StepTics(unsigned int count)
 
 		G_Ticker ();
 
-		const bool movieDeltaWrite = CL_StartWritingMovieDelta();
+		const bool movieDeltaWrite = CL_MoviecamDeltasNextTic();
 
 		if (netdemo.ticker(moviedemo.getMoviePauseTic()))
 		{
@@ -878,7 +878,7 @@ void CL_StepTics(unsigned int count)
 
 			if (movieDeltaWrite)
 			{
-				moviedemo.writeDeltas();
+				moviedemo.startRecordingMoviecamDeltas();
 			}
 		}
 		else
@@ -1793,8 +1793,8 @@ BEGIN_COMMAND(netclip_set_movie_pos)
 		fcam->setDelta(pos, last_pos);
 		fcam->save_positions.emplace_back(pos);
 
-		moviedemo.pauseRecording(true, pos.tic);
-		netdemo.seekNetdemotic(last_pos.tic);
+		const bool seeking = netdemo.seekNetdemotic(last_pos.tic);
+		moviedemo.pauseRecording(seeking, pos.tic);
 	}
 }
 END_COMMAND(netclip_set_movie_pos)
@@ -2707,9 +2707,11 @@ bool CL_FreecamAllowSpy()
 			::levelstate.getState() == LevelState::INGAME));
 }
 
-bool CL_StartWritingMovieDelta()
+// to check if we should switch the moviedemo to the st_recording_deltas state
+// will only be true 1 tic before it is supposed to start writing them
+bool CL_MoviecamDeltasNextTic()
 {
-	return (moviedemo.writeAfterPause()
+	return (moviedemo.isPausedWaitingToRecordDeltas()
 		and netdemo.isPlaying()
 		and netdemo.getNetdemotic() + 1 == netdemo.getPauseNetdemotic()
 		and moviedemo.getMoviePauseTic() > netdemo.getPauseNetdemotic());

@@ -1743,17 +1743,17 @@ BEGIN_COMMAND(netclip)
 }
 END_COMMAND(netclip)
 
-BEGIN_COMMAND(netclip_savepos)
+BEGIN_COMMAND(netclip_set_movie_pos)
 {
 	if (not (moviedemo.isRecording() or moviedemo.isPaused()))
 	{
-		PrintFmt(PRINT_HIGH, "netclip_savepos can only be used while a netdemo clip is recording\n");
+		PrintFmt(PRINT_HIGH, "Movie camera position can only be set while a netdemo clip is recording\n");
 		return;
 	}
 
-	if (not netdemo.isPaused())
+	if (not (cmdstate.IsFreecam() and cmdstate.GetFreecamId() == firstcam_id))
 	{
-		PrintFmt(PRINT_HIGH, "pause the netdemo playback to use netclip_savepos\n");
+		PrintFmt(PRINT_HIGH, "Movie camera position can only be set with the freecam\n");
 		return;
 	}
 
@@ -1778,7 +1778,7 @@ BEGIN_COMMAND(netclip_savepos)
 
 		moviedemo.moveMovieCam(pos);
 		moviedemo.pauseRecording();
-		PrintFmt(PRINT_HIGH, "Initial moviecam position set, continue playback and save the next position\n");
+		PrintFmt(PRINT_HIGH, "Initial movie camera position set, continue playback and set the next position\n");
 	}
 	else
 	{
@@ -1786,7 +1786,7 @@ BEGIN_COMMAND(netclip_savepos)
 
 		if (netdemo.getNetdemotic() - last_pos.tic == 0)
 		{
-			PrintFmt(PRINT_HIGH, "Already saved a position this tic, continue playback and save the next position\n");
+			PrintFmt(PRINT_HIGH, "Already set a position this tic. Continue playback and set the next position\n");
 			return;
 		}
 
@@ -1797,7 +1797,7 @@ BEGIN_COMMAND(netclip_savepos)
 		netdemo.seekNetdemotic(last_pos.tic);
 	}
 }
-END_COMMAND(netclip_savepos)
+END_COMMAND(netclip_set_movie_pos)
 
 //
 // CL_MoveThing

@@ -961,6 +961,13 @@ void NetDemo::capture(const buf_t* inputbuffer)
 	if (inputbuffer->size() > 0)
 	{
 		buf_t& buffer = captured.Obtain();
+
+		// movies are capturing directly from netdemo playback, sometimes its bigger than max
+		if (isMovie() and inputbuffer->size() > buffer.maxsize())
+		{
+			buffer.resize(inputbuffer->size() + 1, false);
+		}
+
 		buffer.WriteChunk(inputbuffer->ptr(), inputbuffer->size());
 	}
 }

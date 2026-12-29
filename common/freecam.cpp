@@ -111,7 +111,7 @@ void freecam_t::reset()
 	this->save_positions.clear();
 }
 
-// set a delta between 2 positions - used by movie_setpos
+// set a per-tic delta between 2 positions across x tics. Used by netclip_set_movie_pos
 void freecam_t::setDelta(save_pos_t current, save_pos_t previous)
 {
 	const int num_tics = current.tic - previous.tic;

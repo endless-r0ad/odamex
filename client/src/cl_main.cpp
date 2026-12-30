@@ -1778,6 +1778,14 @@ BEGIN_COMMAND(netclip_set_movie_pos)
 
 		moviedemo.moveMovieCam(pos);
 		moviedemo.pauseRecording();
+
+		// moviedemo recording is paused, and netdemo playback is paused as well (if not already)
+		// sets it up nicely for the next position to be set
+		if (netdemo.pause())
+		{
+			paused = true;
+		}
+
 		PrintFmt(PRINT_HIGH, "Initial movie camera position set, continue playback and set the next position\n");
 	}
 	else
@@ -1794,6 +1802,9 @@ BEGIN_COMMAND(netclip_set_movie_pos)
 		fcam->save_positions.emplace_back(pos);
 
 		const bool seeking = netdemo.seekNetdemotic(last_pos.tic);
+
+		//the moviedemo recording pauses while waiting for the netdemo to seek back to the last position's tic
+		//the recording will resume automatically WITH deltas once it gets there. See CL_MoviecamDeltasNextTic
 		moviedemo.pauseRecording(seeking, pos.tic);
 	}
 }

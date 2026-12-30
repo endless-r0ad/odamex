@@ -1773,17 +1773,23 @@ BEGIN_COMMAND(netclip)
 }
 END_COMMAND(netclip)
 
-BEGIN_COMMAND(netclip_set_movie_pos)
+BEGIN_COMMAND(netclip_place_moviecam)
 {
 	if (not moviedemo.isRecording())
 	{
-		PrintFmt(PRINT_HIGH, "Movie camera position can only be set while a netdemo clip is recording\n");
+		PrintFmt(PRINT_HIGH, "Movie camera position can only be placed while a netdemo clip is recording\n");
 		return;
 	}
 
 	if (not (cmdstate.IsFreecam() and cmdstate.GetFreecamId() == firstcam_id))
 	{
-		PrintFmt(PRINT_HIGH, "Movie camera position can only be set with the freecam\n");
+		PrintFmt(PRINT_HIGH, "Movie camera position can only be placed with the Freecam\n");
+		return;
+	}
+
+	if (moviedemo.isPausedWaitingToRecordDeltas() or moviedemo.isRecordingDeltas())
+	{
+		PrintFmt(PRINT_HIGH, "Currently writing the next position, please wait...\n");
 		return;
 	}
 
@@ -1792,7 +1798,7 @@ BEGIN_COMMAND(netclip_set_movie_pos)
 
 	if (not fcam->mo or not mcam->mo)
 	{
-		PrintFmt(PRINT_HIGH, "something went wrong, freecam mobj not found, cant save position\n");
+		PrintFmt(PRINT_HIGH, "something went wrong, freecam mobj not found, cant place moviecam\n");
 		return;
 	}
 
@@ -1838,7 +1844,7 @@ BEGIN_COMMAND(netclip_set_movie_pos)
 		moviedemo.pauseRecording(seeking, pos.tic);
 	}
 }
-END_COMMAND(netclip_set_movie_pos)
+END_COMMAND(netclip_place_moviecam)
 
 //
 // CL_MoveThing

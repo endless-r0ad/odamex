@@ -1491,6 +1491,12 @@ END_COMMAND(netdemostats)
 
 BEGIN_COMMAND(netff)
 {
+	if (not moviedemo.isStopped())
+	{
+		PrintFmt(PRINT_HIGH, "Cannot fast-forward while a MOVIE netdemo is recording\n");
+		return;
+	}
+
 	if (netdemo.isPlaying())
 		netdemo.nextSnapshot();
 	else if (netdemo.isPaused())
@@ -1500,6 +1506,12 @@ END_COMMAND(netff)
 
 BEGIN_COMMAND(netrew)
 {
+	if (not moviedemo.isStopped())
+	{
+		PrintFmt(PRINT_HIGH, "Cannot rewind while a MOVIE netdemo is recording\n");
+		return;
+	}
+
 	if (netdemo.isPlaying())
 		netdemo.prevSnapshot();
 	else if (netdemo.isPaused())
@@ -1509,6 +1521,12 @@ END_COMMAND(netrew)
 
 BEGIN_COMMAND(netnextmap)
 {
+	if (not moviedemo.isStopped())
+	{
+		PrintFmt(PRINT_HIGH, "Cannot go to next map while a MOVIE netdemo is recording\n");
+		return;
+	}
+
 	if (netdemo.isPlaying())
 		netdemo.nextMap();
 }
@@ -1516,6 +1534,12 @@ END_COMMAND(netnextmap)
 
 BEGIN_COMMAND(netprevmap)
 {
+	if (not moviedemo.isStopped())
+	{
+		PrintFmt(PRINT_HIGH, "Cannot go to previous map while a MOVIE netdemo is recording\n");
+		return;
+	}
+
 	if (netdemo.isPlaying())
 		netdemo.prevMap();
 }
@@ -1648,6 +1672,12 @@ BEGIN_COMMAND(netseek)
 	if (not netdemo.isInPlayback())
 	{
 		PrintFmt(PRINT_WARNING, "Cannot seek because a netdemo isn't playing.  Use the 'netplay' command to start.\n");
+		return;
+	}
+
+	if (not moviedemo.isStopped())
+	{
+		PrintFmt(PRINT_HIGH, "Cannot seek while a MOVIE netdemo is recording\n");
 		return;
 	}
 

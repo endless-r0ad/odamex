@@ -46,11 +46,16 @@ public:
 	void moveMovieCam(const save_pos_t pos);
 	void startRecordingMoviecamDeltas();
 
-	[[nodiscard]] bool isRecording() const  { return (state == NetDemo::st_recording or state == NetDemo::st_recording_delta); }
+	[[nodiscard]] bool isRecording() const
+	{
+		return ((not isMovie() and state == NetDemo::st_recording) or
+		        (isMovie() and (state == NetDemo::st_recording or
+		                        state == NetDemo::st_recording_delta or isPaused())));
+	}
+
 	[[nodiscard]] bool isPlaying() const    { return (state == NetDemo::st_playing); }
-	[[nodiscard]] bool isPaused() const     { return (state == NetDemo::st_paused); }
+	[[nodiscard]] bool isPaused() const     { return (state == NetDemo::st_paused or state == NetDemo::st_paused_deltas_next); }
 	[[nodiscard]] bool isInPlayback() const { return isPlaying() or isPaused(); }
-	[[nodiscard]] bool isStopped() const { return (state == NetDemo::st_stopped); }
 
 	[[nodiscard]] int getSpacing() const { return streamHeader.snapshot_spacing; }
 

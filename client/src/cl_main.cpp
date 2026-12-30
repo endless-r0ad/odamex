@@ -405,7 +405,7 @@ void CL_QuitNetGame(const netQuitReason_e reason)
 	if (netdemo.isRecording())
 		netdemo.stopRecording();
 
-	if (not moviedemo.isStopped())
+	if (moviedemo.isRecording())
 		moviedemo.stopRecording();
 
 	if (netdemo.isInPlayback())
@@ -1391,7 +1391,7 @@ BEGIN_COMMAND(stopnetdemo)
 	{
 		netdemo.stopRecording();
 	}
-	if (not moviedemo.isStopped())
+	if (moviedemo.isRecording())
 	{
 		moviedemo.stopRecording();
 	}
@@ -1491,7 +1491,7 @@ END_COMMAND(netdemostats)
 
 BEGIN_COMMAND(netff)
 {
-	if (not moviedemo.isStopped())
+	if (moviedemo.isRecording())
 	{
 		PrintFmt(PRINT_HIGH, "Cannot fast-forward while a MOVIE netdemo is recording\n");
 		return;
@@ -1506,7 +1506,7 @@ END_COMMAND(netff)
 
 BEGIN_COMMAND(netrew)
 {
-	if (not moviedemo.isStopped())
+	if (moviedemo.isRecording())
 	{
 		PrintFmt(PRINT_HIGH, "Cannot rewind while a MOVIE netdemo is recording\n");
 		return;
@@ -1521,7 +1521,7 @@ END_COMMAND(netrew)
 
 BEGIN_COMMAND(netnextmap)
 {
-	if (not moviedemo.isStopped())
+	if (moviedemo.isRecording())
 	{
 		PrintFmt(PRINT_HIGH, "Cannot go to next map while a MOVIE netdemo is recording\n");
 		return;
@@ -1534,7 +1534,7 @@ END_COMMAND(netnextmap)
 
 BEGIN_COMMAND(netprevmap)
 {
-	if (not moviedemo.isStopped())
+	if (moviedemo.isRecording())
 	{
 		PrintFmt(PRINT_HIGH, "Cannot go to previous map while a MOVIE netdemo is recording\n");
 		return;
@@ -1675,7 +1675,7 @@ BEGIN_COMMAND(netseek)
 		return;
 	}
 
-	if (not moviedemo.isStopped())
+	if (moviedemo.isRecording())
 	{
 		PrintFmt(PRINT_HIGH, "Cannot seek while a MOVIE netdemo is recording\n");
 		return;
@@ -1744,7 +1744,7 @@ BEGIN_COMMAND(netclip)
 		return;
 	}
 
-	if (not moviedemo.isStopped())
+	if (moviedemo.isRecording())
 	{
 		PrintFmt(PRINT_HIGH, "Already recording a netclip. Please stop recording before beginning a new recording\n");
 		return;
@@ -1775,7 +1775,7 @@ END_COMMAND(netclip)
 
 BEGIN_COMMAND(netclip_set_movie_pos)
 {
-	if (not (moviedemo.isRecording() or moviedemo.isPaused()))
+	if (not moviedemo.isRecording())
 	{
 		PrintFmt(PRINT_HIGH, "Movie camera position can only be set while a netdemo clip is recording\n");
 		return;

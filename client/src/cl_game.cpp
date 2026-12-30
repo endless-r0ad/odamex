@@ -1032,7 +1032,7 @@ void G_Ticker (void)
 	{
 		netdemo.readMessages(&net_message);
 
-		if (moviedemo.isRecording())
+		if (moviedemo.isRecording() and not moviedemo.isPaused())
 		{
 			moviedemo.capture(&net_message);
 			CL_WriteMovieDeltas();

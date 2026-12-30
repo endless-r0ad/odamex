@@ -1002,7 +1002,7 @@ void CL_LoadMap(const odaproto::svc::LoadMap* msg)
 	if (splitnetdemo)
 		netdemo.stopRecording();
 
-	if (not moviedemo.isStopped())
+	if (moviedemo.isRecording())
 	{
 		moviedemo.stopRecording();
 		freecams.clear();

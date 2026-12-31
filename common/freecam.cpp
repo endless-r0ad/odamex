@@ -169,9 +169,8 @@ void P_SerializeMoviecam(FArchive& arc)
 
 		if (fcam and fcam->mo)
 		{
-			arc << fcam->id << fcam->netname << fcam->isMoviecam
-				<< fcam->mo->x << fcam->mo->y << fcam->mo->z << fcam->mo->angle
-				<< fcam->mo->pitch << fcam->mo->viewz;
+			arc << fcam->id << fcam->netname << fcam->isMoviecam << fcam->mo->x
+			    << fcam->mo->y << fcam->mo->z << fcam->mo->angle << fcam->mo->pitch;
 		}
 	}
 	else
@@ -187,13 +186,12 @@ void P_SerializeMoviecam(FArchive& arc)
 			fixed_t z;
 			fixed_t angle;
 			fixed_t pitch;
-			fixed_t viewz;
 
-			arc >> x >> y >> z >> angle >> pitch >> viewz;
+			arc >> x >> y >> z >> angle >> pitch;
 
 			auto* mobj = new AActor(x, y, z, MT_FREECAM);
 			mobj->angle = angle;
-			mobj->viewz = viewz;
+			mobj->pitch = pitch;
 
 			fcam->mo = mobj->ptr();
 			fcam->cmd.clear();

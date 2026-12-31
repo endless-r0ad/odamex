@@ -1491,7 +1491,8 @@ END_COMMAND(netdemostats)
 
 BEGIN_COMMAND(netff)
 {
-	if (moviedemo.isRecording())
+	// only nextTic works when recording a movie, useful for setting the moviecam
+	if (moviedemo.isRecording() and not netdemo.isPaused())
 	{
 		PrintFmt(PRINT_HIGH, "Cannot fast-forward while a MOVIE netdemo is recording\n");
 		return;

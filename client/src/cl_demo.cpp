@@ -589,7 +589,7 @@ bool NetDemo::pauseRecording(bool forDeltas, int moviePauseTic)
 	{
 		timingdemo = false;
 		oldstate = state;
-		state = forDeltas ? NetDemo::st_paused_deltas_next : NetDemo::st_paused;
+		state = forDeltas ? NetDemo::st_paused_deltas_next : NetDemo::st_paused_recording;
 		movie_pause_tic = moviePauseTic;
 		return true;
 	}

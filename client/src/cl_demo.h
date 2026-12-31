@@ -50,11 +50,16 @@ public:
 	{
 		return ((not isMovie() and state == NetDemo::st_recording) or
 		        (isMovie() and (state == NetDemo::st_recording or
-		                        state == NetDemo::st_recording_delta or isPaused())));
+		                        state == NetDemo::st_recording_delta or isPausedRecording())));
 	}
 
 	[[nodiscard]] bool isPlaying() const    { return (state == NetDemo::st_playing); }
-	[[nodiscard]] bool isPaused() const     { return (state == NetDemo::st_paused or state == NetDemo::st_paused_deltas_next); }
+	[[nodiscard]] bool isPaused() const     { return (state == NetDemo::st_paused); }
+	[[nodiscard]] bool isPausedRecording() const
+	{
+		return (state == NetDemo::st_paused_recording or state == NetDemo::st_paused_deltas_next);
+	}
+
 	[[nodiscard]] bool isInPlayback() const { return isPlaying() or isPaused(); }
 
 	[[nodiscard]] int getSpacing() const { return streamHeader.snapshot_spacing; }
@@ -90,6 +95,7 @@ private:
 		st_recording,
 		st_playing,
 		st_paused,
+		st_paused_recording,     // MOVIE creation only
 		st_paused_deltas_next,   // MOVIE creation only
 		st_recording_delta       // MOVIE creation only
 	};

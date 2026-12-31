@@ -169,7 +169,7 @@ void P_SerializeMoviecam(FArchive& arc)
 
 		if (fcam and fcam->mo)
 		{
-			arc << fcam->id << fcam->netname << fcam->cmd << fcam->isMoviecam
+			arc << fcam->id << fcam->netname << fcam->isMoviecam
 				<< fcam->mo->x << fcam->mo->y << fcam->mo->z << fcam->mo->angle
 				<< fcam->mo->pitch << fcam->mo->viewz;
 		}
@@ -180,7 +180,7 @@ void P_SerializeMoviecam(FArchive& arc)
 
 		if (fcam)
 		{
-			arc >> fcam->id >> fcam->netname >> fcam->cmd >> fcam->isMoviecam;
+			arc >> fcam->id >> fcam->netname >> fcam->isMoviecam;
 
 			fixed_t x;
 			fixed_t y;
@@ -195,14 +195,9 @@ void P_SerializeMoviecam(FArchive& arc)
 			mobj->angle = angle;
 			mobj->viewz = viewz;
 
-			mobj->prevx = x;
-			mobj->prevy = y;
-			mobj->prevz = z;
-			mobj->prevangle = angle;
-			mobj->prevpitch = pitch;
-			mobj->prevviewz = viewz;
-
 			fcam->mo = mobj->ptr();
+			fcam->cmd.clear();
+			fcam->dontInterpolateThisTic();
 		}
 	}
 }
